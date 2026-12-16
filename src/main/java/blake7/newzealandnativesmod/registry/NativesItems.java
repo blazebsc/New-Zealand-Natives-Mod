@@ -3,14 +3,10 @@ package blake7.newzealandnativesmod.registry;
 import blake7.newzealandnativesmod.NativesId;
 import blake7.newzealandnativesmod.entity.KiwiEntity;
 import blake7.newzealandnativesmod.entity.KatipoEntity;
-//? if <=1.20.4 {
-/*import net.minecraft.item.FoodComponent;
-*///?} else {
 //? if >=26.1 {
 /*import net.minecraft.world.food.FoodProperties;
 *///?} else {
 import net.minecraft.component.type.FoodComponent;
-//?}
 //?}
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
@@ -54,13 +50,27 @@ public final class NativesItems {
     public static final Item KIWI_SPAWN_EGG = register("kiwi_spawn_egg",
 //? if <=1.21.1 {
             new SpawnEggItem(KiwiEntity.TYPE, 0x5C4033, 0x3B2814, new Item.Settings()));
-//?} else {
+//?}
+//? if >1.21.1 && <1.21.4 {
+            /*props -> new SpawnEggItem(KiwiEntity.TYPE, 0x5C4033, 0x3B2814, props));
+*///?}
+//? if >=1.21.4 && <1.21.10 {
+            /*props -> new SpawnEggItem(KiwiEntity.TYPE, props));
+*///?}
+//? if >=1.21.10 {
             /*props -> new SpawnEggItem(props.spawnEgg(KiwiEntity.TYPE)));
 *///?}
     public static final Item KATIPO_SPAWN_EGG = register("katipo_spawn_egg",
 //? if <=1.21.1 {
             new SpawnEggItem(KatipoEntity.TYPE, 0x1A1A1A, 0xCC0000, new Item.Settings()));
-//?} else {
+//?}
+//? if >1.21.1 && <1.21.4 {
+            /*props -> new SpawnEggItem(KatipoEntity.TYPE, 0x1A1A1A, 0xCC0000, props));
+*///?}
+//? if >=1.21.4 && <1.21.10 {
+            /*props -> new SpawnEggItem(KatipoEntity.TYPE, props));
+*///?}
+//? if >=1.21.10 {
             /*props -> new SpawnEggItem(props.spawnEgg(KatipoEntity.TYPE)));
 *///?}
 
@@ -77,14 +87,21 @@ public final class NativesItems {
             NativesEntities.Entry e = species[i];
             String id = e.shortId();
             if (SPAWN_EGGS.containsKey(id)) continue;
-//? if <=1.21.1 {
+//? if <=1.21.3 {
             int[] colors = EGG_COLORS.getOrDefault(id, new int[]{0x808080, 0x404040});
 //?}
             EntityType<? extends MobEntity> type = (EntityType<? extends MobEntity>) all.get(i);
             Item egg = register(id + "_spawn_egg",
 //? if <=1.21.1 {
                     new SpawnEggItem(type, colors[0], colors[1], new Item.Settings()));
-//?} else {
+//?}
+//? if >1.21.1 && <1.21.4 {
+                    /*props -> new SpawnEggItem(type, colors[0], colors[1], props));
+*///?}
+//? if >=1.21.4 && <1.21.10 {
+                    /*props -> new SpawnEggItem(type, props));
+*///?}
+//? if >=1.21.10 {
                     /*props -> new SpawnEggItem(props.spawnEgg(type)));
 *///?}
             SPAWN_EGGS.put(id, egg);
@@ -112,7 +129,7 @@ public final class NativesItems {
         return registered;
     }
 *///?}
-//? if <=1.21.1 {
+//? if <=1.21.3 {
 
     private static final Map<String, int[]> EGG_COLORS = Map.ofEntries(
             Map.entry("albatross",       new int[]{0xF0F0F0, 0xD0D0D0}),

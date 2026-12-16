@@ -13,12 +13,18 @@ import net.minecraft.world.World;
 *///?}
 
 public class KowhaiLeaves extends LeavesBlock {
-//? if <=1.21.1 {
+//? if <=1.21.4 {
     public KowhaiLeaves(AbstractBlock.Settings settings) {
         super(settings);
     }
 //?}
-//? if >1.21.1 && <26.1 {
+//? if >=1.21.3 && <1.21.5 {
+    /*@Override
+    public MapCodec<? extends LeavesBlock> codec() {
+        return createCodec(KowhaiLeaves::new);
+    }
+*///?}
+//? if >=1.21.5 && <26.1 {
     /*public static final MapCodec<KowhaiLeaves> CODEC = simpleCodec(props -> new KowhaiLeaves(0.0f, props));
 
     public KowhaiLeaves(float leafParticleChance, AbstractBlock.Settings settings) {
@@ -37,7 +43,7 @@ public class KowhaiLeaves extends LeavesBlock {
         super(AmbientLeavesBlockSoundPlayerEntity.noAmbientSound(), props);
     }
 *///?}
-//? if >1.21.1 && <26.3 {
+//? if >=1.21.5 && <26.3 {
     /*@Override
     public MapCodec<? extends LeavesBlock> codec() {
         return CODEC;

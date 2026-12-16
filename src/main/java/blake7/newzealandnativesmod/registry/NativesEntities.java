@@ -72,15 +72,7 @@ public final class NativesEntities {
                 );
                 //?}
             } else {
-                //? if fabric && <=1.20.4 {
-                /*type = Registry.register(Registries.ENTITY_TYPE,
-                        NativesId.of(e.shortId()),
-                        EntityType.Builder.create(SpeciesEntities.factoryFor(e), e.spawnGroup())
-                                .setDimensions(SpeciesEntities.sizeFor(e)[0], SpeciesEntities.sizeFor(e)[1])
-                                .build(NativesId.of(e.shortId()).toString())
-                );
-                *///?}
-                //? if fabric && >1.20.4 && <=1.21.1 {
+                //? if <=1.21.1 {
                 type = Registry.register(Registries.ENTITY_TYPE,
                         NativesId.of(e.shortId()),
                         EntityType.Builder.create(SpeciesEntities.factoryFor(e), e.spawnGroup())

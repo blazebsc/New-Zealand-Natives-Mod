@@ -8,11 +8,14 @@ import net.minecraft.util.Identifier;
 /*import net.minecraft.client.render.entity.state.EntityRenderState;
 *///?}
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-//? if >1.21.1 {
+//? if >=1.21.2 && <1.21.5 {
+/*import software.bernie.geckolib.renderer.GeoRenderer;
+*///?}
+//? if >=1.21.5 {
 /*import software.bernie.geckolib.renderer.base.GeoRenderState;
 *///?}
 
-//? if <=1.21.1 {
+//? if <=1.21.4 {
 public class HaastsEagleRenderer extends GeoEntityRenderer<NativesEntity> {
 //?} else {
 /*public class HaastsEagleRenderer extends GeoEntityRenderer<NativesEntity, EntityRenderState> {
@@ -27,7 +30,12 @@ class HaastsEagleModel extends software.bernie.geckolib.model.GeoModel<NativesEn
 //? if <=1.21.1 {
     public Identifier getModelResource(NativesEntity object) {
         return NativesId.of("geo/haasts_eagle.geo.json");
-//?} else {
+//?}
+//? if >=1.21.2 && <1.21.5 {
+    /*public Identifier getModelResource(NativesEntity object, GeoRenderer<NativesEntity> renderer) {
+        return NativesId.of("geo/haasts_eagle.geo.json");
+*///?}
+//? if >=1.21.5 {
     /*public Identifier getModelResource(GeoRenderState renderState) {
         return NativesId.of("geo/haasts_eagle");
 *///?}
@@ -36,7 +44,11 @@ class HaastsEagleModel extends software.bernie.geckolib.model.GeoModel<NativesEn
     @Override
 //? if <=1.21.1 {
     public Identifier getTextureResource(NativesEntity object) {
-//?} else {
+//?}
+//? if >=1.21.2 && <1.21.5 {
+    /*public Identifier getTextureResource(NativesEntity object, GeoRenderer<NativesEntity> renderer) {
+*///?}
+//? if >=1.21.5 {
     /*public Identifier getTextureResource(GeoRenderState renderState) {
 *///?}
         return NativesId.of("textures/entity/haasts_eagle/haasts_eagle.png");
@@ -44,7 +56,7 @@ class HaastsEagleModel extends software.bernie.geckolib.model.GeoModel<NativesEn
 
     @Override
     public Identifier getAnimationResource(NativesEntity animatable) {
-//? if <=1.21.1 {
+//? if <=1.21.4 {
         return NativesId.of("animations/falcon.animation.json");
 //?} else {
         /*return NativesId.of("falcon");

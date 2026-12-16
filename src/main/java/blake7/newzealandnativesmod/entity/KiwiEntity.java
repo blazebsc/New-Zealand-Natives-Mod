@@ -24,23 +24,15 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import blake7.newzealandnativesmod.registry.NativesSounds;
 import software.bernie.geckolib.animatable.GeoEntity;
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-*///?} else {
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-//?}
-//? if >1.21.1 {
+//? if >=1.21.5 {
 /*import software.bernie.geckolib.animatable.manager.AnimatableManager;
 *///?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animation.*;
-*///?} else {
 import software.bernie.geckolib.animation.*;
-//?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.object.PlayState;
+//? if >=1.21.5 && <1.21.11 {
+/*import software.bernie.geckolib.animatable.processing.AnimationController;
 *///?}
-//? if >1.21.1 {
+//? if >=1.21.11 {
 /*import software.bernie.geckolib.animation.object.PlayState;
 *///?}
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -49,10 +41,7 @@ public class KiwiEntity extends AnimalEntity implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public static final EntityType<KiwiEntity> TYPE = EntityType.Builder.create(KiwiEntity::new, SpawnGroup.CREATURE)
-            //? if <=1.20.4 {
-                /*.setDimensions(0.6f, 0.7f)
-            *///?}
-            //? if >1.20.4 && <26.1 {
+            //? if <26.1 {
                 /*.dimensions(0.6f, 0.7f)
             *///?}
             //? if >=26.1 {
@@ -73,16 +62,11 @@ public class KiwiEntity extends AnimalEntity implements GeoEntity {
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new AvoidSunlightGoal(this));
         // ponytail: daytime nap has no vanilla equivalent; shade-seeking covers flee_sun/restrict_sun.
-//? if <=1.20.4 {
-        /*this.goalSelector.add(2, new TemptGoal(this, 1.1, Ingredient.ofItems(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS), false));
-*///?}
-//? if >1.20.4 {
         this.goalSelector.add(2, new TemptGoal(this, 1.1, stack ->
                 stack.isOf(net.minecraft.item.Items.WHEAT_SEEDS)
                         || stack.isOf(net.minecraft.item.Items.BEETROOT_SEEDS)
                         || stack.isOf(net.minecraft.item.Items.MELON_SEEDS)
                         || stack.isOf(net.minecraft.item.Items.PUMPKIN_SEEDS), false));
-//?}
         this.goalSelector.add(3, new AnimalMateGoal(this, 1.0));
         this.goalSelector.add(4, new WanderAroundFarGoal(this, 1.0));
         this.goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
@@ -92,7 +76,7 @@ public class KiwiEntity extends AnimalEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-//? if <=1.21.1 {
+//? if <1.21.5 {
         controllers.add(new AnimationController<>(this, "walk", 0, state -> {
 //?} else {
         /*controllers.add(new AnimationController<>("walk", 0, state -> {
@@ -129,7 +113,7 @@ public class KiwiEntity extends AnimalEntity implements GeoEntity {
 //?}
 
     @Override
-//? if <=1.21.1 {
+//? if <=1.21.4 {
     public boolean handleFallDamage(float fallDistance, float damageMultiplier,
 //?} else {
     /*public boolean handleFallDamage(double fallDistance, float damageMultiplier,

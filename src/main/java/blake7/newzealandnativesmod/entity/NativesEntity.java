@@ -21,23 +21,16 @@ import blake7.newzealandnativesmod.registry.NativesSounds;
 import java.util.Map;
 import java.util.Set;
 import software.bernie.geckolib.animatable.GeoEntity;
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-*///?} else {
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-//?}
-//? if >1.21.1 {
+//? if >=1.21.5 {
 /*import software.bernie.geckolib.animatable.manager.AnimatableManager;
 *///?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animation.*;
-*///?} else {
 import software.bernie.geckolib.animation.*;
-//?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.object.PlayState;
+//? if >=1.21.5 && <1.21.11 {
+/*import software.bernie.geckolib.animatable.processing.AnimationController;
+import software.bernie.geckolib.animatable.processing.AnimationTest;
 *///?}
-//? if >1.21.1 {
+//? if >=1.21.11 {
 /*import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.animation.state.AnimationTest;
 *///?}
@@ -65,7 +58,7 @@ public class NativesEntity extends AnimalEntity implements GeoEntity {
     }
 
     @Override
-//? if <=1.21.1 {
+//? if <=1.21.4 {
     public boolean handleFallDamage(float fallDistance, float damageMultiplier,
 //?} else {
     /*public boolean handleFallDamage(double fallDistance, float damageMultiplier,
@@ -199,12 +192,7 @@ public class NativesEntity extends AnimalEntity implements GeoEntity {
         }
         Set<Item> tempt = TEMPT.getOrDefault(id, Set.of());
         if (!tempt.isEmpty()) {
-//? if <=1.20.4 {
-            /*this.goalSelector.add(1, new TemptGoal(this, 1.1, Ingredient.ofItems(tempt.toArray(new Item[0])), false));
-*///?}
-//? if >1.20.4 {
             this.goalSelector.add(1, new TemptGoal(this, 1.1, stack -> tempt.contains(stack.getItem()), false));
-//?}
         }
         if (BREED.containsKey(id)) {
             this.goalSelector.add(2, new AnimalMateGoal(this, 1.0));
@@ -228,7 +216,7 @@ public class NativesEntity extends AnimalEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-//? if <=1.21.1 {
+//? if <1.21.5 {
         controllers.add(new AnimationController<>(this, "main", 0, state -> {
 //?} else {
         /*controllers.add(new AnimationController<>("main", 0, state -> {
@@ -251,7 +239,7 @@ public class NativesEntity extends AnimalEntity implements GeoEntity {
         }));
         String extra = NativesAnimRegistry.getExtra(NativesAnimRegistry.getId(this.getType()));
         if (extra != null) {
-//? if <=1.21.1 {
+//? if <1.21.5 {
             controllers.add(new AnimationController<>(this, "extra", 0, state -> loop(state, extra)));
 //?} else {
             /*controllers.add(new AnimationController<>("extra", 0, state -> loop(state, extra)));
@@ -259,7 +247,7 @@ public class NativesEntity extends AnimalEntity implements GeoEntity {
         }
     }
 
-//? if <=1.21.1 {
+//? if <1.21.5 {
     private static PlayState loop(AnimationState<?> state, String anim) {
 //?} else {
     /*private static PlayState loop(AnimationTest state, String anim) {

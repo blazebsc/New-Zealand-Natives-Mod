@@ -8,12 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.PillarBlock;
-//? if <1.20.2 {
-/*import net.minecraft.block.sapling.SaplingGenerator;
-*///?}
-//? if >=1.20.2 {
 import net.minecraft.block.SaplingGenerator;
-//?}
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -59,20 +54,7 @@ public final class NativesBlocks {
             RegistryKeys.FEATURE,
             NativesId.of("kowhai"));
 *///?}
-//? if <1.20.2 {
-    /*public static final Block KOWHAI_LOG = register("kowhai_log",
-            new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.OAK_TAN)));
-    public static final Block KOWHAI_LEAVES = register("kowhai_leaves",
-            new KowhaiLeaves(AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)));
-    public static final Block KOWHAI_SAPLING = register("kowhai_sapling",
-            new KowhaiSapling(new SaplingGenerator() {
-                @Override
-                protected RegistryKey<ConfiguredFeature<?, ?>> getTreeFeature(Random random, boolean bees) {
-                    return KOWHAI_TREE;
-                }
-            }, AbstractBlock.Settings.copy(Blocks.OAK_SAPLING)));
-*///?}
-//? if >=1.20.2 && <=1.21.1 {
+//? if <=1.21.1 {
     public static final Block KOWHAI_LOG = register("kowhai_log",
             new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.OAK_TAN)));
     public static final Block KOWHAI_LEAVES = register("kowhai_leaves",
@@ -81,7 +63,16 @@ public final class NativesBlocks {
             new KowhaiSapling(new SaplingGenerator("kowhai", Optional.empty(), Optional.of(KOWHAI_TREE), Optional.empty()),
                     AbstractBlock.Settings.copy(Blocks.OAK_SAPLING)));
 //?}
-//? if >1.21.1 && <26.1 {
+//? if >1.21.1 && <1.21.5 {
+    /*public static final Block KOWHAI_LOG = register("kowhai_log", key ->
+            new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.OAK_TAN).setId(key)));
+    public static final Block KOWHAI_LEAVES = register("kowhai_leaves", key ->
+            new KowhaiLeaves(AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).setId(key)));
+    public static final Block KOWHAI_SAPLING = register("kowhai_sapling", key ->
+            new KowhaiSapling(new SaplingGenerator("kowhai", Optional.empty(), Optional.of(KOWHAI_TREE), Optional.empty()),
+                    AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).setId(key)));
+*///?}
+//? if >=1.21.5 && <26.1 {
     /*public static final Block KOWHAI_LOG = register("kowhai_log", key ->
             new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG).mapColor(MapColor.OAK_TAN).setId(key)));
     public static final Block KOWHAI_LEAVES = register("kowhai_leaves", key ->

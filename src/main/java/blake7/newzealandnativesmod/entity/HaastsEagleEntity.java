@@ -23,10 +23,7 @@ import net.minecraft.world.World;
 // Vanilla has no swoop goal; polar-bear pattern (melee + FlyGoal) approximates it.
 public class HaastsEagleEntity extends NativesEntity {
     public static final EntityType<HaastsEagleEntity> TYPE = EntityType.Builder.create(HaastsEagleEntity::new, SpawnGroup.CREATURE)
-            //? if <=1.20.4 {
-                /*.setDimensions(0.7f, 0.8f)
-            *///?}
-            //? if >1.20.4 && <26.1 {
+            //? if <26.1 {
                 /*.dimensions(0.7f, 0.8f)
             *///?}
             //? if >=26.1 {

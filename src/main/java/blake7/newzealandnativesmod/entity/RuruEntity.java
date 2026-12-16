@@ -38,39 +38,17 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-*///?} else {
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-//?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animation.AnimatableManager;
-*///?}
-//? if >1.20.4 && <=1.21.1 {
-import software.bernie.geckolib.animation.AnimatableManager;
-//?}
-//? if >1.21.1 {
+//? if >=1.21.5 {
 /*import software.bernie.geckolib.animatable.manager.AnimatableManager;
 *///?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animation.AnimationController;
-*///?} else {
-import software.bernie.geckolib.animation.AnimationController;
-//?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animation.*;
+//? if >=1.21.5 && <1.21.11 {
+/*import software.bernie.geckolib.animatable.processing.AnimationController;
 *///?}
-//? if >1.20.4 && <=1.21.1 {
-import software.bernie.geckolib.animation.PlayState;
-//?}
-//? if >1.21.1 {
+//? if >=1.21.11 {
 /*import software.bernie.geckolib.animation.object.PlayState;
 *///?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animation.RawAnimation;
-*///?} else {
-import software.bernie.geckolib.animation.RawAnimation;
-//?}
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 // Bedrock parrot_wild/parrot_tame groups: tamed with seeds (1/3), sits, follows owner.
@@ -78,10 +56,7 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public static final EntityType<RuruEntity> TYPE = EntityType.Builder.create(RuruEntity::new, SpawnGroup.CREATURE)
-            //? if <=1.20.4 {
-                /*.setDimensions(0.6f, 0.7f)
-            *///?}
-            //? if >1.20.4 && <26.1 {
+            //? if <26.1 {
                 /*.dimensions(0.6f, 0.7f)
             *///?}
             //? if >=26.1 {
@@ -98,16 +73,6 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
         this.moveControl = new FlightMoveControl(this, 20, true);
     }
 
-//? if <=1.20.6 {
-    /*// Yarn 1.20.x ships Tameable#method_48926() as ACC_SYNTHETIC, so javac
-    // ignores it when checking overrides and then rejects the class as not
-    // implementing the abstract interface method. Declaring it here satisfies
-    // both. Same signature as the interface; delegates to the level accessor.
-    @Override
-    public net.minecraft.world.EntityView method_48926() {
-        return this.getEntityWorld();
-    }
-*///?}
 
 
 
@@ -120,18 +85,8 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new SitGoal(this));
-//? if <1.21 {
-        /*this.goalSelector.add(2, new FollowOwnerGoal(this, 1.0, 5.0f, 1.0f, true));
-*///?}
-//? if >=1.21 {
         this.goalSelector.add(2, new FollowOwnerGoal(this, 1.0, 5.0f, 1.0f));
-//?}
-//? if <=1.20.4 {
-        /*this.goalSelector.add(3, new TemptGoal(this, 1.1, Ingredient.ofItems(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS), false));
-*///?}
-//? if >1.20.4 {
         this.goalSelector.add(3, new TemptGoal(this, 1.1, RuruEntity::isSeed, false));
-//?}
         this.goalSelector.add(4, new AnimalMateGoal(this, 1.0));
         this.goalSelector.add(5, new WanderFlyGoal(this));
         this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
@@ -157,12 +112,7 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
         ItemStack stack = player.getStackInHand(hand);
         if (this.isTamed()) {
             if (this.isOwner(player) && !isSeed(stack)) {
-//? if <1.20.2 {
-                /*this.setSitting(!this.isSitting());
-*///?}
-//? if >1.20.4 {
                 this.setSitting(!this.isSitting());
-//?}
 //? if <=1.21.1 {
                 return ActionResult.success(this.getEntityWorld().isClient);
 //?} else {
@@ -170,12 +120,7 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
 *///?}
             }
         } else if (isSeed(stack)) {
-//? if <=1.20.4 {
-            /*if (!player.getAbilities().creativeMode) stack.decrement(1);
-*///?}
-//? if >1.20.4 {
             stack.decrementUnlessCreative(1, player);
-//?}
             if (this.getRandom().nextInt(3) == 0) {
 //? if >=26.1 {
                 /*this.setOwner(player);
@@ -183,27 +128,27 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
 //? if <26.1 {
                 this.setOwner(player);
 //?}
-//? if <1.20.2 {
-                /*this.setTamed(true);
-                this.setSitting(true);
-*///?}
-//? if >1.20.4 {
                 this.setTamed(true, true);
                 this.setSitting(true);
-//?}
 //? if >=26.1 {
                 /*this.getEntityWorld().broadcastEntityEvent(this, (byte) 7);
 *///?}
-//? if <26.1 {
-                this.getEntityWorld().sendEntityStatus(this, (byte) 7);
+//? if <=1.21.8 {
+                this.getWorld().sendEntityStatus(this, (byte) 7);
 //?}
+//? if >=1.21.10 && <26.1 {
+                /*this.getEntityWorld().sendEntityStatus(this, (byte) 7);
+*///?}
             } else {
 //? if >=26.1 {
                 /*this.getEntityWorld().broadcastEntityEvent(this, (byte) 6);
 *///?}
-//? if <26.1 {
-                this.getEntityWorld().sendEntityStatus(this, (byte) 6);
+//? if <=1.21.8 {
+                this.getWorld().sendEntityStatus(this, (byte) 6);
 //?}
+//? if >=1.21.10 && <26.1 {
+                /*this.getEntityWorld().sendEntityStatus(this, (byte) 6);
+*///?}
             }
 //? if <=1.21.1 {
             return ActionResult.success(this.getEntityWorld().isClient);
@@ -216,7 +161,7 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-//? if <=1.21.1 {
+//? if <1.21.5 {
         controllers.add(new AnimationController<>(this, "main", 0, state -> {
 //?} else {
         /*controllers.add(new AnimationController<>("main", 0, state -> {
@@ -234,7 +179,7 @@ public class RuruEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-//? if <=1.21.1 {
+//? if <=1.21.4 {
     public boolean handleFallDamage(float fallDistance, float damageMultiplier,
 //?} else {
     /*public boolean handleFallDamage(double fallDistance, float damageMultiplier,

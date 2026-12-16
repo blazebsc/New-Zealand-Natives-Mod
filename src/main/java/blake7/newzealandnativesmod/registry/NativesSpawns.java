@@ -5,17 +5,12 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
-//? if <=1.20.4 {
-/*import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBiomeTags;
-*///?}
-//? if >1.20.4 {
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
-//?}
 import net.minecraft.registry.tag.BiomeTags;
-// Yarn's spawn-location naming changed twice (standalone SpawnLocation plus
-// SpawnLocationTypes constants in 1.20.6+, nested SpawnRestriction.Location in
-// 1.20.x) and the stitcher shields a string rule's target from every other rule,
-// so all three eras are hand-gated here rather than rewritten.
+// Yarn's spawn-location naming changed (standalone SpawnLocation plus
+// SpawnLocationTypes constants) and the stitcher shields a string rule's
+// target from every other rule, so both eras are hand-gated here rather
+// than rewritten.
 //? if >=26.1 {
 /*import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.SpawnPlacementType;
@@ -24,7 +19,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 //? if <26.1 {
 import net.minecraft.entity.SpawnRestriction;
 //?}
-//? if <26.1 && >1.20.4 {
+//? if <26.1 {
 import net.minecraft.entity.SpawnLocation;
 import net.minecraft.entity.SpawnLocationTypes;
 //?}
@@ -144,10 +139,7 @@ public final class NativesSpawns {
         //? if >=26.1 {
 /*SpawnPlacementType loc = water ? SpawnPlacementTypes.IN_WATER : SpawnPlacementTypes.ON_GROUND;
 *///?}
-//? if <=1.20.4 {
-/*SpawnRestriction.Location loc = water ? SpawnRestriction.Location.IN_WATER : SpawnRestriction.Location.ON_GROUND;
-*///?}
-//? if <26.1 && >1.20.4 {
+//? if <26.1 {
 SpawnLocation loc = water ? SpawnLocationTypes.IN_WATER : SpawnLocationTypes.ON_GROUND;
 //?}
         // ponytail: no light gate underwater — sunlight rarely reaches depth, vanilla fish have none.

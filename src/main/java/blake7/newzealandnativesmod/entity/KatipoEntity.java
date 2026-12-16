@@ -22,23 +22,15 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-*///?} else {
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-//?}
-//? if >1.21.1 {
+//? if >=1.21.5 {
 /*import software.bernie.geckolib.animatable.manager.AnimatableManager;
 *///?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.animation.*;
-*///?} else {
 import software.bernie.geckolib.animation.*;
-//?}
-//? if <=1.20.4 {
-/*import software.bernie.geckolib.core.object.PlayState;
+//? if >=1.21.5 && <1.21.11 {
+/*import software.bernie.geckolib.animatable.processing.AnimationController;
 *///?}
-//? if >1.21.1 {
+//? if >=1.21.11 {
 /*import software.bernie.geckolib.animation.object.PlayState;
 *///?}
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -47,10 +39,7 @@ public class KatipoEntity extends HostileEntity implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public static final EntityType<KatipoEntity> TYPE = EntityType.Builder.create(KatipoEntity::new, SpawnGroup.MONSTER)
-            //? if <=1.20.4 {
-                /*.setDimensions(0.75f, 0.5f)
-            *///?}
-            //? if >1.20.4 && <26.1 {
+            //? if <26.1 {
                 /*.dimensions(0.75f, 0.5f)
             *///?}
             //? if >=26.1 {
@@ -108,7 +97,7 @@ public class KatipoEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-//? if <=1.21.1 {
+//? if <1.21.5 {
         controllers.add(new AnimationController<>(this, "walk", 0, state -> {
 //?} else {
         /*controllers.add(new AnimationController<>("walk", 0, state -> {

@@ -10,24 +10,9 @@ stonecutter.active "1.21.1"
 stonecutter.parameters {
     replacements {
         // Era folds (src is yarn 1.21.1):
-        //   <= '1.20.4'                  yarn 1.21-era -> yarn 1.20-era
-        //   <  '1.20.2'                  1.20.1-only spellings
         //   > '1.21.1' && < '26.1'       the yarn 1.21.11 drift window
-        string(current.parsed <= '1.20.4') {
-            // Only 1.20.1/1.20.4 read the builder as hunger/saturationModifier;
-            // 1.20.6+ kept mojang's nutrition/saturationModifier names.
-            replace '.nutrition(', '.hunger('
-            // Yarn 1.20.x's EntityType.Builder setter is setDimensions, not dimensions.
-            // 1.20.x yarn predates the component-type package move.
-            replace 'net.minecraft.component.type.FoodComponent', 'net.minecraft.item.FoodComponent'
-            replace 'ConventionalBiomeTags.IS_PLAINS', 'ConventionalBiomeTags.PLAINS'
-            replace 'ConventionalBiomeTags.IS_SAVANNA', 'ConventionalBiomeTags.SAVANNA'
-            replace 'ConventionalBiomeTags.IS_SWAMP', 'ConventionalBiomeTags.SWAMP'
-            replace 'ConventionalBiomeTags.IS_FLOWER_FOREST', 'ConventionalBiomeTags.FLOWER_FORESTS'
-            replace ', 0, state -> ', ', state -> '
-        }
         // 1.21.11 and 26.x both dropped yarn's GENERIC_ prefix on the entity
-        // attributes; 1.20.1-1.21.1 kept it. src/ carries the prefixed spelling.
+        // attributes; 1.21-1.21.1 kept it. src/ carries the prefixed spelling.
         string(current.parsed > '1.21.1') {
             replace 'GENERIC_MAX_HEALTH', 'MAX_HEALTH'
             replace 'GENERIC_MOVEMENT_SPEED', 'MOVEMENT_SPEED'
@@ -36,8 +21,7 @@ stonecutter.parameters {
             replace 'GENERIC_ATTACK_DAMAGE', 'ATTACK_DAMAGE'
         }
         // The string executor rejects two rules with the same target even in
-        // disjoint bands. The 1.20.1 sit setter is spelled directly in src's
-        // <1.20.2 gate branches instead (yarn uses setSitting across the board).
+        // disjoint bands.
         // 1.21.11 drift. This window contains exactly one node, so it doubles as
         // the "yarn 1.21.11" band: names verified against the 1.21.11 yarn tiny.
         string(current.parsed > '1.21.1' && current.parsed < '26.1') {

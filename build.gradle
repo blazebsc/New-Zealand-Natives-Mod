@@ -23,6 +23,27 @@ loom {
     }
 }
 
+// GeckoLib 5.1-5.4.5 never declares its GeoRenderState interface injection in
+// fabric.mod.json, but GeoEntityRenderer<T, EntityRenderState> only compiles when
+// EntityRenderState implements it. Hand Loom an augmented mod json for the nodes
+// that need it (compile-time only; the shipped jar keeps the plain file).
+if (sc.current.parsed >= '1.21.5' && sc.current.parsed < '26.1') {
+    def plainModJson = sourceSets.main.resources.srcDirs.collect { new File(it, 'fabric.mod.json') }.find { it.exists() }
+    def augmentedModJson = layout.buildDirectory.file('generated-mod-json/fabric.mod.json').get().asFile
+    augmentedModJson.parentFile.mkdirs()
+    def json = new groovy.json.JsonSlurper().parse(plainModJson)
+    def custom = (json.custom instanceof Map ? json.custom : [:])
+    // Intermediary class id + slashed interface, same shape Fabric API uses.
+    custom.put('loom:injected_interfaces', [
+            'net/minecraft/class_10017': [
+                    'software/bernie/geckolib/renderer/base/GeoRenderState'
+            ]
+    ])
+    json.custom = custom
+    augmentedModJson.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    loom.fabricModJsonPath.set(augmentedModJson)
+}
+
 stonecutter {
     constants.put('fabric', true)
 }
@@ -85,11 +106,6 @@ processResources {
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
     filteringCharset "UTF-8"
-
-    // Pre-1.21 uses the plural loot_tables dir; the shared singular copy is dead weight there.
-    if (sc.current.parsed <= '1.20.6') {
-        exclude 'data/**/loot_table/**'
-    }
 
     filesMatching("fabric.mod.json") {
         expand "version": project.version,

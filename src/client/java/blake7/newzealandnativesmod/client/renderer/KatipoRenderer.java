@@ -8,11 +8,14 @@ import net.minecraft.util.Identifier;
 /*import net.minecraft.client.render.entity.state.EntityRenderState;
 *///?}
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-//? if >1.21.1 {
+//? if >=1.21.2 && <1.21.5 {
+/*import software.bernie.geckolib.renderer.GeoRenderer;
+*///?}
+//? if >=1.21.5 {
 /*import software.bernie.geckolib.renderer.base.GeoRenderState;
 *///?}
 
-//? if <=1.21.1 {
+//? if <=1.21.4 {
 public class KatipoRenderer extends GeoEntityRenderer<KatipoEntity> {
 //?} else {
 /*public class KatipoRenderer extends GeoEntityRenderer<KatipoEntity, EntityRenderState> {
@@ -27,7 +30,12 @@ class KatipoModel extends software.bernie.geckolib.model.GeoModel<KatipoEntity> 
 //? if <=1.21.1 {
     public Identifier getModelResource(KatipoEntity object) {
         return NativesId.of("geo/katipo.geo.json");
-//?} else {
+//?}
+//? if >=1.21.2 && <1.21.5 {
+    /*public Identifier getModelResource(KatipoEntity object, GeoRenderer<KatipoEntity> renderer) {
+        return NativesId.of("geo/katipo.geo.json");
+*///?}
+//? if >=1.21.5 {
     /*public Identifier getModelResource(GeoRenderState renderState) {
         return NativesId.of("geo/katipo");
 *///?}
@@ -36,7 +44,11 @@ class KatipoModel extends software.bernie.geckolib.model.GeoModel<KatipoEntity> 
     @Override
 //? if <=1.21.1 {
     public Identifier getTextureResource(KatipoEntity object) {
-//?} else {
+//?}
+//? if >=1.21.2 && <1.21.5 {
+    /*public Identifier getTextureResource(KatipoEntity object, GeoRenderer<KatipoEntity> renderer) {
+*///?}
+//? if >=1.21.5 {
     /*public Identifier getTextureResource(GeoRenderState renderState) {
 *///?}
         return NativesId.of("textures/entity/katipo/katipo.png");
@@ -44,7 +56,7 @@ class KatipoModel extends software.bernie.geckolib.model.GeoModel<KatipoEntity> 
 
     @Override
     public Identifier getAnimationResource(KatipoEntity animatable) {
-//? if <=1.21.1 {
+//? if <=1.21.4 {
         return NativesId.of("animations/katipo.animation.json");
 //?} else {
         /*return NativesId.of("katipo");

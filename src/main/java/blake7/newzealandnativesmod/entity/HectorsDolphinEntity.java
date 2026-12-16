@@ -25,10 +25,7 @@ import net.minecraft.world.World;
 // (swim AI, breaching, treasure-seeking come free) with a custom texture + sounds.
 public class HectorsDolphinEntity extends DolphinEntity {
     public static final EntityType<HectorsDolphinEntity> TYPE = EntityType.Builder.create(HectorsDolphinEntity::new, SpawnGroup.WATER_CREATURE)
-            //? if <=1.20.4 {
-                /*.setDimensions(0.9f, 0.6f)
-            *///?}
-            //? if >1.20.4 && <26.1 {
+            //? if <26.1 {
                 /*.dimensions(0.9f, 0.6f)
             *///?}
             //? if >=26.1 {
