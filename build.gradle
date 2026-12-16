@@ -46,6 +46,7 @@ if (sc.current.parsed >= '1.21.5' && sc.current.parsed < '26.1') {
 
 stonecutter {
     constants.put('fabric', true)
+    constants.put('neoforge', false)
 }
 
 fabricApi {

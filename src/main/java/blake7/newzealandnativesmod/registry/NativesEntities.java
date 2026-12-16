@@ -43,6 +43,9 @@ public final class NativesEntities {
                         KiwiEntity.TYPE
                 );
                 //?}
+                //? if neoforge {
+                /*type = KiwiEntity.TYPE;
+                *///?}
             } else if (e.shortId().equals("katipo")) {
                 //? if fabric {
                 type = Registry.register(Registries.ENTITY_TYPE,
@@ -50,6 +53,9 @@ public final class NativesEntities {
                         KatipoEntity.TYPE
                 );
                 //?}
+                //? if neoforge {
+                /*type = KatipoEntity.TYPE;
+                *///?}
             } else if (e.shortId().equals("haasts_eagle")) {
                 //? if fabric {
                 type = Registry.register(Registries.ENTITY_TYPE,
@@ -57,6 +63,9 @@ public final class NativesEntities {
                         HaastsEagleEntity.TYPE
                 );
                 //?}
+                //? if neoforge {
+                /*type = HaastsEagleEntity.TYPE;
+                *///?}
             } else if (e.shortId().equals("ruru")) {
                 //? if fabric {
                 type = Registry.register(Registries.ENTITY_TYPE,
@@ -64,6 +73,9 @@ public final class NativesEntities {
                         RuruEntity.TYPE
                 );
                 //?}
+                //? if neoforge {
+                /*type = RuruEntity.TYPE;
+                *///?}
             } else if (e.shortId().equals("hectors_dolphin")) {
                 //? if fabric {
                 type = Registry.register(Registries.ENTITY_TYPE,
@@ -71,8 +83,11 @@ public final class NativesEntities {
                         HectorsDolphinEntity.TYPE
                 );
                 //?}
+                //? if neoforge {
+                /*type = HectorsDolphinEntity.TYPE;
+                *///?}
             } else {
-                //? if <=1.21.1 {
+                //? if fabric && <=1.21.1 {
                 type = Registry.register(Registries.ENTITY_TYPE,
                         NativesId.of(e.shortId()),
                         EntityType.Builder.create(SpeciesEntities.factoryFor(e), e.spawnGroup())
@@ -95,6 +110,11 @@ public final class NativesEntities {
                                 .sized(SpeciesEntities.sizeFor(e)[0], SpeciesEntities.sizeFor(e)[1])
                                 .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, NativesId.of(e.shortId())))
                 );
+                *///?}
+                //? if neoforge {
+                /*type = EntityType.Builder.of(SpeciesEntities.factoryFor(e), e.spawnGroup())
+                        .sized(SpeciesEntities.sizeFor(e)[0], SpeciesEntities.sizeFor(e)[1])
+                        .build(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("newzealandnatives", e.shortId()).toString());
                 *///?}
             }
             REGISTERED.add(type);

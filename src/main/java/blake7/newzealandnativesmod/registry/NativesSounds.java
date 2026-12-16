@@ -17,41 +17,45 @@ public final class NativesSounds {
 
     private static final Map<String, SoundEvent> EVENTS = new HashMap<>();
 
+    public static final String[] ALL = {
+            "albatross.say",
+            "bat.say",
+            "falcon.say",
+            "fantail.say",
+            "haasts_eagle.say",
+            "hoiho.say",
+            "huia.say",
+            "humpback_whale.say",
+            "kakapo.say",
+            "kea.say",
+            "kereru.say",
+            "kina.say",
+            "king_shag.say",
+            "kiwi.say",
+            "kokako.say",
+            "korora.say",
+            "kotare.say",
+            "kotuku.say",
+            "kunekune.say",
+            "moa.say",
+            "pateke.say",
+            "pukeko.say",
+            "ruru.say",
+            "saddleback.say",
+            "sea_lion.say",
+            "sea_lion.hurt",
+            "takahe.say",
+            "takahe.hurt",
+            "tawaki.say",
+            "tuatara.say",
+            "tui.say",
+            "wasp.say",
+            "weka.say",
+            "whio.say"
+    };
+
     public static void register() {
-        register("albatross.say");
-        register("bat.say");
-        register("falcon.say");
-        register("fantail.say");
-        register("haasts_eagle.say");
-        register("hoiho.say");
-        register("huia.say");
-        register("humpback_whale.say");
-        register("kakapo.say");
-        register("kea.say");
-        register("kereru.say");
-        register("kina.say");
-        register("king_shag.say");
-        register("kiwi.say");
-        register("kokako.say");
-        register("korora.say");
-        register("kotare.say");
-        register("kotuku.say");
-        register("kunekune.say");
-        register("moa.say");
-        register("pateke.say");
-        register("pukeko.say");
-        register("ruru.say");
-        register("saddleback.say");
-        register("sea_lion.say");
-        register("sea_lion.hurt");
-        register("takahe.say");
-        register("takahe.hurt");
-        register("tawaki.say");
-        register("tuatara.say");
-        register("tui.say");
-        register("wasp.say");
-        register("weka.say");
-        register("whio.say");
+        for (String path : ALL) register(path);
     }
 
     //? if fabric {
@@ -60,6 +64,13 @@ public final class NativesSounds {
         EVENTS.put(path, Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id)));
     }
     //?}
+    //? if neoforge {
+    /*private static void register(String path) {
+        net.minecraft.resources.ResourceLocation id =
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("newzealandnatives", path);
+        EVENTS.put(path, SoundEvent.createVariableRangeEvent(id));
+    }
+    *///?}
 
     public static SoundEvent get(String species, String kind) {
         return EVENTS.get(species + "." + kind);

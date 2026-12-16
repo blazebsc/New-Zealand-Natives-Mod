@@ -4,16 +4,18 @@ Fabric Minecraft mods (Java, GeckoLib entities, ModMenu config) ported from the 
 
 ## Branches — the version matrix
 
-- `main` — the Stonecutter tree; 15 nodes: 1.21, 1.21.1, 1.21.3–1.21.8,
-  1.21.10, 1.21.11, 26.1–26.3. (`1.20.x` support was dropped entirely;
-  `1.21.2`/`1.21.9` skipped: GeckoLib publishes no fabric build for them.)
+- `main` — the Stonecutter tree; 15 Fabric nodes (1.21, 1.21.1, 1.21.3–1.21.8,
+  1.21.10, 1.21.11, 26.1–26.3) plus a `1.21.1-neoforge` NeoForge node.
+  (`1.20.x` support was dropped entirely; `1.21.2`/`1.21.9` skipped:
+  GeckoLib publishes no fabric build for them.)
 - `bedrock` — upstream Bedrock reference, not Java.
 
 ## Stonecutter rules (whole tree)
 
 - Plugin 0.9.8, Groovy DSL (`kotlinController = false`, `centralScript = "build.gradle"`).
-- Nodes: the 15 listed above, all Fabric (the NeoForge pilot was removed in `136ceef`).
-- **Shared `src/` is yarn-1.21.1 mapped.** The `<26.1` bands convert it forward per yarn version; the `>=26.1` bands invert it for Mojang names. Version-scoped drift lives in `stonecutter.gradle` `parameters.replacements` as bands: `>1.21.1` drops the `GENERIC_` attribute prefix; the `>1.21.1 && <26.1` window renames `.setId(`/`simpleCodec(`/leaves codec accessors for 1.21.11; `>=26.1` renames `GuiGraphics`→`GuiGraphicsExtractor` and GeckoLib `software.bernie.geckolib`→`com.geckolib`. **The stitcher shields any text matching a rule's target from other rules** — never add a band whose target contains another band's source; put such rewrites in `//? if` hand-gates.
+- Nodes: the 15 Fabric nodes above + `1.21.1-neoforge` (alias `versions(['1.21.1-neoforge': '1.21.1']).buildscript 'build.neoforge.gradle'`).
+- **Shared `src/` is yarn-1.21.1 mapped.** The `<26.1` bands convert it forward per yarn version; the `>=26.1` bands invert it for Mojang names. Bands in `stonecutter.gradle`: `>1.21.1 || project.contains('neoforge')` drops the `GENERIC_` attribute prefix; the `>1.21.1 && <26.1` window covers yarn drift; the shared band `>=26.1 || project.contains('neoforge')` holds Yarn→Mojang renames that are identical on every Mojang version (forward for 26.x + NeoForge, backward for Fabric <26.1); the `>=26.1` band holds 26.x-only renames (`GuiGraphics`→`GuiGraphicsExtractor`, geckolib package move, etc.). **The stitcher shields any text matching a rule's target from other rules** — never add a band whose target contains another band's source; put such rewrites in `//? if` hand-gates. A rule whose target differs per loader belongs in `build.neoforge.gradle`, not the shared band.
+- **NeoForge node:** `build.neoforge.gradle` uses ModDevGradle (`net.neoforged.moddev`), `constants fabric=false/neoforge=true`, and a `<26.1`-only `replacements.string(true)` band for names whose Mojang target differs from 26.x (`ResourceLocation`, `ServerLevelAccessor`, `FleeSunGoal`, `isInSittingPose`, …). Client sources compile into `main` via a dummy `client` sourceset + `srcDir("build/generated/stonecutter/client/java")`; `createMinecraftArtifacts` depends on `stonecutterGenerate` and uses `StonecutterTaskMutexService`. Fabric-only files (ModMenu, datagen, Fabric entrypoints, `NativesItemGroups`, `NativesSpawns`) are excluded; `NeoForgeMod.java` in the node registers everything via `DeferredRegister`. **Vanilla registries are frozen during mod construction** — shared classes are only touched inside `DeferredRegister` suppliers (`buildShared()`), never in the `@Mod` constructor. Spawns/worldgen live in `data/newzealandnatives/neoforge/biome_modifier/*.json` + `RegisterSpawnPlacementsEvent`; the JSON config spawn toggles are Fabric-only (biome modifiers are static).
 - Per-version deps live in `versions/<mc>/gradle.properties`, never root. 26.x pulls geckolib/modmenu from Modrinth maven (`geckolib_version`/`modmenu_modrinth`); 1.21.x uses geckolib_artifact/modmenu_version — `build.gradle` switches on `hasProperty`. `1.21.3` pins GeckoLib 4.7.1 (4.7.3 on cloudsmith is an empty jar).
 - `build.gradle` also feeds Loom an augmented `fabric.mod.json` (`loom:injected_interfaces` for `EntityRenderState`) on 1.21.5–1.21.10 — GeckoLib 5.1–5.4.5 never declares it, and the `GeoEntityRenderer<T, EntityRenderState>` bound needs it. Compile-time only; see MODLOG for the stale-cache escape hatch.
 - Era-specific resources (worldgen JSON, loot tables, `items/` item models, geckolib assets, lang) live in `versions/<mc>/src/main/resources`; only byte-identical files stay in shared `src/*/resources`.
@@ -24,7 +26,7 @@ Fabric Minecraft mods (Java, GeckoLib entities, ModMenu config) ported from the 
 
 ## Build
 
-- `./gradlew build` (root task builds all 15 Stonecutter nodes on `main`).
+- `./gradlew build` (root task builds all 16 Stonecutter nodes on `main`).
 - Target one version: `./gradlew :1.21.1:build :1.21.5:build`; run client: `:1.21.1:runClient`.
 - **Run Gradle on Temurin 25 for the whole tree** (`/home/blake7/.jdks/`) — Loom refuses 26.x nodes on a Java 21 daemon. Older nodes still compile at `release=21`. CI mirrors this.
 - Mappings: yarn for `<26.1` nodes, Mojang-native for `26.x` (fabric: `loomx` picks the Loom). Client code lives under both `src/client/java/blake7/client/` and `.../newzealandnativesmod/` — check which package a file belongs to before moving it.

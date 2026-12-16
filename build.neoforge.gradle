@@ -1,0 +1,169 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+}
+
+version = "${project.mod_version}+${sc.current.version}-neoforge"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    mods {
+        register("newzealandnatives") {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        register("client") {
+            client()
+        }
+        register("server") {
+            server()
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases/'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-${project.minecraft_version}:${project.geckolib_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filteringCharset "UTF-8"
+
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand "version": project.version
+    }
+
+    exclude("fabric.mod.json")
+}
+
+sourceSets {
+    // Stonecutter maps shared src/<name> into the same-named source set.
+    // NeoForge has no client split, so the processed client sources compile as part of main.
+    create("client")
+    main {
+        java {
+            srcDir("build/generated/stonecutter/client/java")
+            exclude 'blake7/client/NativesModMenu.java'
+            exclude 'blake7/client/NativesConfigScreen.java'
+            exclude 'blake7/client/newzealandnativesmodDataGenerator.java'
+            exclude 'blake7/client/newzealandnativesmodClient.java'
+            exclude 'blake7/newzealandnativesmod/NewZealandNativesMod.java'
+            exclude 'blake7/newzealandnativesmod/registry/NativesItemGroups.java'
+            exclude 'blake7/newzealandnativesmod/registry/NativesSpawns.java'
+        }
+    }
+}
+
+// The client source set exists only so Stonecutter processes src/client;
+// its output compiles once, as part of main.
+tasks.named("compileClientJava") {
+    enabled = false
+}
+tasks.named("compileJava") {
+    dependsOn("stonecutterGenerateClient")
+}
+// sourcesJar is registered lazily; wire the generated-sources dependency once present.
+afterEvaluate {
+    tasks.findByName("sourcesJar")?.dependsOn("stonecutterGenerateClient")
+}
+
+def targetJavaVersion = 21
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+        it.options.release.set(targetJavaVersion)
+    }
+}
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+    withSourcesJar()
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+// MDG decompiles Minecraft per node; serialize artifact creation across nodes.
+tasks.named('createMinecraftArtifacts') {
+    dependsOn 'stonecutterGenerate'
+    usesService(dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService.create(gradle, 'createMinecraftArtifacts'))
+}
+
+stonecutter {
+    constants.put('fabric', false)
+    constants.put('neoforge', true)
+}
+
+// ponytail: Yarn -> Mojang-official mappings for the shared sources, <26.1 only
+// (26.x nodes are converted by the controller >=26.1 band). Verified against
+// Mojang 1.21.1 client_mappings.txt; statement-level specifics first.
+// NOTE: string(false) would REVERSE these rules, so version-gating is a plain if.
+if (sc.current.parsed < '26.1') {
+    stonecutter {
+    replacements.string(true) {
+        replace 'this.getEntityWorld().isClient', 'this.level().isClientSide'
+        replace 'this.getWorld().isClient', 'this.level().isClientSide'
+        replace 'this.getEntityWorld().sendEntityStatus(this, (byte) 7);', 'if (this.level() instanceof ServerLevel serverLevel) serverLevel.broadcastEntityEvent(this, (byte) 7);'
+        replace 'this.getEntityWorld().sendEntityStatus(this, (byte) 6);', 'if (this.level() instanceof ServerLevel serverLevel) serverLevel.broadcastEntityEvent(this, (byte) 6);'
+        replace 'this.getWorld().sendEntityStatus(this, (byte) 7);', 'if (this.level() instanceof ServerLevel serverLevel) serverLevel.broadcastEntityEvent(this, (byte) 7);'
+        replace 'this.getWorld().sendEntityStatus(this, (byte) 6);', 'if (this.level() instanceof ServerLevel serverLevel) serverLevel.broadcastEntityEvent(this, (byte) 6);'
+        replace 'stack.decrementUnlessCreative(1, player);', 'if (!player.getAbilities().instabuild) stack.shrink(1);'
+        replace 'if (!mob.getWorld().isAir(BlockPos.ofFloored(x, y, z))) continue;', 'if (!mob.level().getBlockState(BlockPos.containing(x, y, z)).isAir()) continue;'
+        replace 'import net.minecraft.registry.Registries;', 'import net.minecraft.core.registries.Registries;'
+        replace 'net.minecraft.entity.passive.DolphinEntity', 'net.minecraft.world.entity.animal.Dolphin'
+        replace 'net.minecraft.entity.ai.goal.AvoidSunlightGoal', 'net.minecraft.world.entity.ai.goal.FleeSunGoal'
+        replace 'net.minecraft.entity.ai.goal.FleeEntityGoal', 'net.minecraft.world.entity.ai.goal.AvoidEntityGoal'
+        replace 'net.minecraft.entity.ai.goal.*', 'net.minecraft.world.entity.ai.goal.*'
+        replace 'net.minecraft.component.type.FoodComponent', 'net.minecraft.world.food.FoodProperties'
+        replace 'net.minecraft.entity.EntityDimensions', 'net.minecraft.world.entity.EntityDimensions'
+        replace 'net.minecraft.registry.Registries', 'net.minecraft.core.registries.Registries'
+        replace 'net.minecraft.util.Identifier', 'net.minecraft.resources.ResourceLocation'
+        replace 'net.minecraft.world.StructureWorldAccess', 'net.minecraft.world.level.ServerLevelAccessor'
+        replace 'DolphinEntityRenderer', 'DolphinRenderer'
+        replace 'EntityAttributes', 'Attributes'
+        replace 'SaplingGenerator', 'TreeGrower'
+        replace 'MobEntity', 'Mob'
+        replace 'AvoidSunlightGoal', 'FleeSunGoal'
+        replace 'StructureWorldAccess', 'ServerLevelAccessor'
+        replace 'Goal.Control', 'Goal.Flag'
+        replace 'Identifier.of(', 'ResourceLocation.fromNamespaceAndPath('
+        replace 'Identifier ', 'ResourceLocation '
+        replace 'getMobCategory(', 'getCategory('
+        replace 'Hand.', 'InteractionHand.'
+        replace 'setSitting(', 'setInSittingPose('
+        replace 'isSitting()', 'isInSittingPose()'
+        replace 'StructureWorldAccess ', 'ServerLevelAccessor '
+        replace 'StructureWorldAccess;', 'ServerLevelAccessor;'
+        replace 'getBottomY()', 'getMinBuildHeight()'
+        replace '.isIn(', '.is('
+    }
+    }
+}

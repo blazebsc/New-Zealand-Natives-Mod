@@ -1,22 +1,27 @@
 # MODLOG — New Zealand Natives Mod
 
-Fabric mod, 15-node Stonecutter matrix: 1.21, 1.21.1,
-1.21.3–1.21.8, 1.21.10, 1.21.11, 26.1–26.3. (`1.20.x` support dropped
-entirely.) `1.21.2` and `1.21.9` are skipped — GeckoLib publishes no
-fabric build for them. Route: loader API
-(Fabric + Fabric API, GeckoLib entities). No game code in the repo.
+Fabric + NeoForge mod, 16-node Stonecutter matrix: 15 Fabric nodes (1.21,
+1.21.1, 1.21.3–1.21.8, 1.21.10, 1.21.11, 26.1–26.3) plus
+`1.21.1-neoforge`. (`1.20.x` support dropped entirely.) `1.21.2` and
+`1.21.9` are skipped — GeckoLib publishes no fabric build for them.
+Route: loader API (Fabric + Fabric API / NeoForge, GeckoLib entities).
+No game code in the repo.
 
 ## Current state
 
-`./gradlew build` produces all 15 jars. Nodes: 1.21, 1.21.1, 1.21.3,
+`./gradlew build` produces all 16 jars. Fabric nodes: 1.21, 1.21.1, 1.21.3,
 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
-26.1.2, 26.2, 26.3.
+26.1.2, 26.2, 26.3; NeoForge: 1.21.1 (NeoForge 21.1.268, GeckoLib
+neoforge-1.21.1 4.9.2).
 
-src/ holds the active version's fully-morphed state (yarn-1.21.1). `<26.1`
-band in `stonecutter.gradle` converts that forward for yarn; `>=26.1` band
-inverts it for mojang. Both bands see the FULL band rule set — the stitcher
-merges everything before validating, so no source may share a target string
-with another rule.
+src/ holds the active version's fully-morphed state (yarn-1.21.1). Bands:
+yarn drift window `>1.21.1 && <26.1`; shared Yarn→Mojang band
+`>=26.1 || project.contains('neoforge')` (forward for 26.x + NeoForge,
+backward for Fabric <26.1); 26.x-only band `>=26.1`. NeoForge adds its own
+`<26.1` band in `build.neoforge.gradle` for names whose Mojang target
+differs from 26.x. All bands merge before validating — no source may share
+a target string with another rule, and opposite-direction pairs across
+bands form cycles (0.9.8 rejects at registration).
 
 ## Middle-version drift (verified by compiling every node)
 
@@ -70,18 +75,36 @@ checked against the per-node yarn tiny and by compiling the node:
 7. `versions/*/build/generated/` is the actual compiled input; it's wiped by
    `stonecutterGenerate` — never treat it as evidence of a prior failure.
 
+## NeoForge 1.21.1 node (verified in-game)
+
+- DeferredRegister suppliers build shared instances inside RegisterEvents;
+  the first supplier runs `buildShared()` (entities → items → blocks →
+  sounds). Never touch `NativesItems`/`NativesEntities` in the `@Mod`
+  constructor — `Item`/`EntityType` constructors validate registry writes
+  and throw `Registry is already frozen` during mod construction.
+- Biome modifiers: 17 JSONs under `neoforge/biome_modifier` mirror
+  NativesSpawns (groups split per selector OR-branch; `#minecraft:is_swamp`
+  does NOT exist in 1.21.1 — explicit `swamp`/`mangrove_swamp` ids).
+  `RegisterSpawnPlacementsEvent` ports the light gates + explicit
+  always-true placements for the 9 ungated species (silences NeoForge's
+  "no spawn placement" warning).
+- Verified: dedicated server boots to `Done`, 55 entities/56 items, no mod
+  errors; headless client (Xvfb) reaches the title screen, renderer
+  registration clean. `./gradlew build` = 16 jars.
+
 ## Verified
 
-`./gradlew build` = 15 jars, main + client sources compiled on every node.
+`./gradlew build` = 16 jars, main + client sources compiled on every node.
 Node-specific APIs (spawn eggs, registry calls, entity builders, renderers,
 client screens) verified per-node against the yarn/mojmap tiny + jar.
 
 Version resource trees for the new nodes were copied from the nearest
 committed sibling (1.21/1.21.3/1.21.4 ← 1.21.1;
-1.21.5–1.21.10 ← 1.21.11; 26.1.x ← 26.2). Builds pass and jars carry the
-expected assets; in-game asset behaviour on those nodes has not been
-separately verified.
+1.21.5–1.21.10 ← 1.21.11; 26.1.x ← 26.2; 1.21.1-neoforge ← 1.21.1).
+Builds pass and jars carry the expected assets; in-game asset behaviour on
+those nodes has not been separately verified.
 
 ## Next
 
-Commit and push; the YAML CI is at .github/workflows/.
+Expand the NeoForge matrix (1.21.4/1.21.5/1.21.8/1.21.11, then 26.x) using
+the same node pattern; CI YAML is at .github/workflows/.

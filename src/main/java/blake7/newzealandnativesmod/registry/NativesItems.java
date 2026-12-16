@@ -119,6 +119,12 @@ public final class NativesItems {
         return registered;
     }
 //?}
+//? if neoforge {
+    /*private static Item register(String id, Item item) {
+        REGISTERED.add(item);
+        return item;
+    }
+*///?}
 //? if fabric && >1.21.1 {
     /*private static Item register(String id, Function<Item.Settings, Item> factory) {
         Identifier identifier = NativesId.of(id);

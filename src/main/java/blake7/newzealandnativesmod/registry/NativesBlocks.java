@@ -111,6 +111,11 @@ public final class NativesBlocks {
         return registered;
     }
 //?}
+//? if neoforge {
+    /*private static Block register(String id, Block block) {
+        return block;
+    }
+*///?}
 //? if fabric && >1.21.1 {
     /*private static Block register(String id, Function<RegistryKey<Block>, Block> factory) {
         Identifier identifier = NativesId.of(id);
