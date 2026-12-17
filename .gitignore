@@ -16,3 +16,5 @@ out/
 hs_err_pid*
 # Common working directory
 run
+# Downloaded NeoForge 26.x GeckoLib jars (fetched by build.neoforge.gradle)
+libs/

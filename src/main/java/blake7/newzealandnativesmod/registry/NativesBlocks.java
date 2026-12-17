@@ -111,8 +111,16 @@ public final class NativesBlocks {
         return registered;
     }
 //?}
-//? if neoforge {
+//? if neoforge && <=1.21.1 {
     /*private static Block register(String id, Block block) {
+        return block;
+    }
+*///?}
+//? if neoforge && >1.21.1 {
+    /*private static Block register(String id, Function<RegistryKey<Block>, Block> factory) {
+        Identifier identifier = NativesId.of(id);
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, identifier);
+        Block block = factory.apply(blockKey);
         return block;
     }
 *///?}

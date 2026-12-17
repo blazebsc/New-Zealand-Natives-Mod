@@ -4,7 +4,7 @@ import blake7.newzealandnativesmod.NativesId;
 import blake7.newzealandnativesmod.entity.NativesEntity;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.util.Identifier;
-//? if >1.21.1 {
+//? if >=1.21.5 {
 /*import net.minecraft.client.render.entity.state.EntityRenderState;
 *///?}
 import software.bernie.geckolib.renderer.GeoEntityRenderer;

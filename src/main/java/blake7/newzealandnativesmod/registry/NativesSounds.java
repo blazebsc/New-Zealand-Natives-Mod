@@ -66,8 +66,7 @@ public final class NativesSounds {
     //?}
     //? if neoforge {
     /*private static void register(String path) {
-        net.minecraft.resources.ResourceLocation id =
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("newzealandnatives", path);
+        Identifier id = NativesId.of(path);
         EVENTS.put(path, SoundEvent.createVariableRangeEvent(id));
     }
     *///?}

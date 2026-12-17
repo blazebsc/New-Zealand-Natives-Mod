@@ -111,10 +111,15 @@ public final class NativesEntities {
                                 .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, NativesId.of(e.shortId())))
                 );
                 *///?}
-                //? if neoforge {
-                /*type = EntityType.Builder.of(SpeciesEntities.factoryFor(e), e.spawnGroup())
-                        .sized(SpeciesEntities.sizeFor(e)[0], SpeciesEntities.sizeFor(e)[1])
-                        .build(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("newzealandnatives", e.shortId()).toString());
+                //? if neoforge && <=1.21.1 {
+                /*type = EntityType.Builder.create(SpeciesEntities.factoryFor(e), e.spawnGroup())
+                        .dimensions(SpeciesEntities.sizeFor(e)[0], SpeciesEntities.sizeFor(e)[1])
+                        .build(NativesId.of(e.shortId()).toString());
+                *///?}
+                //? if neoforge && >1.21.1 {
+                /*type = EntityType.Builder.create(SpeciesEntities.factoryFor(e), e.spawnGroup())
+                        .dimensions(SpeciesEntities.sizeFor(e)[0], SpeciesEntities.sizeFor(e)[1])
+                        .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, NativesId.of(e.shortId())));
                 *///?}
             }
             REGISTERED.add(type);

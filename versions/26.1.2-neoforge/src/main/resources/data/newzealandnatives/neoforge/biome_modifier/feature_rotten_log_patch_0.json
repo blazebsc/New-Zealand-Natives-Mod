@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_forest",
+  "features": [
+    "newzealandnatives:rotten_log_patch"
+  ],
+  "step": "vegetal_decoration"
+}

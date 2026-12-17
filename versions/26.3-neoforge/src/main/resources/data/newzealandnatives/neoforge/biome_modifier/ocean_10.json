@@ -1,0 +1,68 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#minecraft:is_deep_ocean",
+  "spawners": [
+    {
+      "type": "newzealandnatives:albatross",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:sea_lion",
+      "count": {
+        "type": "minecraft:constant",
+        "value": 1
+      },
+      "weight": 8
+    },
+    {
+      "type": "newzealandnatives:humpback_whale",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:kina",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:papaka",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:tamure",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:hectors_dolphin",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 5
+      },
+      "weight": 7
+    }
+  ]
+}

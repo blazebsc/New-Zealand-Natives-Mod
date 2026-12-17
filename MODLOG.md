@@ -1,8 +1,8 @@
 # MODLOG — New Zealand Natives Mod
 
-Fabric + Quilt + NeoForge mod, 31-node Stonecutter matrix: 15 Fabric +
-15 Quilt nodes (1.21, 1.21.1, 1.21.3–1.21.8, 1.21.10, 1.21.11, 26.1–26.3)
-plus `1.21.1-neoforge`. (`1.20.x` support dropped entirely.) `1.21.2` and
+Fabric + Quilt + NeoForge mod, 45-node Stonecutter matrix: 15 Fabric +
+15 Quilt + 15 NeoForge nodes (1.21, 1.21.1, 1.21.3–1.21.8, 1.21.10,
+1.21.11, 26.1–26.3). (`1.20.x` support dropped entirely.) `1.21.2` and
 `1.21.9` are skipped — GeckoLib publishes no fabric build for them.
 Route: loader API (Fabric + Fabric API / NeoForge, GeckoLib entities).
 Quilt uses stock Fabric API (QSL/QFAPI retired in 26.1). No game code in
@@ -10,10 +10,9 @@ the repo.
 
 ## Current state
 
-`./gradlew build` produces all 31 jars. Fabric nodes: 1.21, 1.21.1, 1.21.3,
+`./gradlew build` produces all 45 jars. Fabric nodes: 1.21, 1.21.1, 1.21.3,
 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
-26.1.2, 26.2, 26.3; Quilt: the same 15 versions; NeoForge: 1.21.1
-(NeoForge 21.1.268, GeckoLib neoforge-1.21.1 4.9.2).
+26.1.2, 26.2, 26.3; Quilt: the same 15; NeoForge: the same 15.
 
 src/ holds the active version's fully-morphed state (yarn-1.21.1). Bands:
 yarn drift window `>1.21.1 && <26.1`; shared Yarn→Mojang band
@@ -108,9 +107,25 @@ checked against the per-node yarn tiny and by compiling the node:
   1.21.x in-repo runClient has split-FAPI common/client discovery issues —
   use a production mods folder or standalone harness for that check.
 
+## NeoForge matrix (verified)
+
+- 15 `<mc>-neoforge` nodes use the same DeferredRegister + biome-modifier
+  pattern as the 1.21.1 pilot. 1.21.5–1.21.10 use
+  `neoForge.interfaceInjectionData` for GeckoLib's `GeoRenderState`.
+- 1.21.2+ BlockItems use `Item.Properties.setId(ResourceKey)`; 1.21.6+
+  uses `ChunkSectionLayer`; 26.x needs no render-layer call.
+- 26.x GeckoLib is fetched from Modrinth into gitignored `libs/`
+  (Cloudsmith has no NeoForge 26.x). 26.1.1 uses the 26.1 jar because the
+  26.1.2 jar requires 26.1.2.
+- 26.3 registers the feature codec via `FEATURE_TYPE` and uses flat spawn
+  JSONs `{type,count,weight}` where `count` is an `IntProvider`
+  (`minecraft:constant` or `minecraft:uniform`).
+- Server-verified: 1.21.1, 1.21.5, 1.21.11, 26.1.1, 26.2, 26.3 (55
+  entities/56 items, `Done`). Full 45-jar build green.
+
 ## Verified
 
-`./gradlew build` = 31 jars, main + client sources compiled on every node.
+`./gradlew build` = 45 jars, main + client sources compiled on every node.
 Node-specific APIs (spawn eggs, registry calls, entity builders, renderers,
 client screens) verified per-node against the yarn/mojmap tiny + jar.
 
@@ -122,5 +137,6 @@ those nodes has not been separately verified.
 
 ## Next
 
-Expand the NeoForge matrix (1.21.4/1.21.5/1.21.8/1.21.11, then 26.x) using
-the same node pattern; CI YAML is at .github/workflows/.
+Optional: NeoForge config screen registration (currently Fabric-only) and
+in-game client checks on more NeoForge nodes; CI YAML is at
+.github/workflows/.

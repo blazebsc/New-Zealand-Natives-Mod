@@ -1,0 +1,25 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains"
+  ],
+  "spawners": [
+    {
+      "type": "newzealandnatives:monarch",
+      "count": {
+        "type": "minecraft:constant",
+        "value": 1
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:red_admiral",
+      "count": {
+        "type": "minecraft:constant",
+        "value": 1
+      },
+      "weight": 10
+    }
+  ]
+}

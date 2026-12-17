@@ -37,8 +37,11 @@ public class WanderSwimGoal extends Goal {
 //? if <=1.21.8 {
             if (!mob.getWorld().getFluidState(p).isIn(FluidTags.WATER)) continue;
 //?}
-//? if >=1.21.10 {
+//? if >=1.21.10 && fabric {
             /*if (!mob.getEntityWorld().getFluidState(p).isIn(FluidTags.WATER)) continue;
+*///?}
+//? if >=1.21.10 && neoforge {
+            /*if (!mob.level().getFluidState(p).is(FluidTags.WATER)) continue;
 *///?}
             mob.getMoveControl().moveTo(x, y, z, 1.0);
             break;

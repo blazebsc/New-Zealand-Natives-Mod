@@ -21,7 +21,7 @@ public class KowhaiLeaves extends LeavesBlock {
 //? if >=1.21.3 && <1.21.5 {
     /*@Override
     public MapCodec<? extends LeavesBlock> codec() {
-        return createCodec(KowhaiLeaves::new);
+        return simpleCodec(KowhaiLeaves::new);
     }
 *///?}
 //? if >=1.21.5 && <26.1 {

@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "MIT"
+
+[[mods]]
+modId = "newzealandnatives"
+version = "${version}"
+displayName = "New Zealand Natives"
+authors = "BlazeBSC"
+description = "Minecraft Mod that adds various NZ native animals, trees and plants to the game."
+
+[[dependencies.newzealandnatives]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.8]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.newzealandnatives]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.8,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.newzealandnatives]]
+modId = "geckolib"
+type = "required"
+versionRange = "[5.2,)"
+ordering = "NONE"
+side = "BOTH"

@@ -1,0 +1,114 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#minecraft:is_jungle",
+  "spawners": [
+    {
+      "type": "newzealandnatives:huhu",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "newzealandnatives:harvestman",
+      "weight": 10,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "newzealandnatives:kakapo",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:kereru",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:puriri",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:ruru",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:takahe",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:tui",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:weka",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:pohutukawa",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:ponga",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:harakeke",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:kea",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:basket_fungus",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:gecko",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:skink",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:tuatara",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "newzealandnatives:bat",
+      "weight": 20,
+      "minCount": 2,
+      "maxCount": 3
+    }
+  ]
+}

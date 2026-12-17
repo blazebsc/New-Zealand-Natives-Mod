@@ -1,0 +1,22 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#minecraft:is_forest",
+  "spawners": [
+    {
+      "type": "newzealandnatives:monarch",
+      "count": {
+        "type": "minecraft:constant",
+        "value": 1
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:red_admiral",
+      "count": {
+        "type": "minecraft:constant",
+        "value": 1
+      },
+      "weight": 10
+    }
+  ]
+}

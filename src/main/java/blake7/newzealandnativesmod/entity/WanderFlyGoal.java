@@ -41,9 +41,13 @@ public class WanderFlyGoal extends Goal {
             if (y < mob.getWorld().getBottomY() + 2) continue;
             if (!mob.getWorld().isAir(BlockPos.ofFloored(x, y, z))) continue;
 //?}
-//? if >=1.21.10 {
+//? if >=1.21.10 && fabric {
             /*if (y < mob.getEntityWorld().getBottomY() + 2) continue;
             if (!mob.getEntityWorld().isAir(BlockPos.ofFloored(x, y, z))) continue;
+*///?}
+//? if >=1.21.10 && neoforge {
+            /*if (y < mob.level().getMinY() + 2) continue;
+            if (!mob.level().getBlockState(BlockPos.containing(x, y, z)).isAir()) continue;
 *///?}
             mob.getMoveControl().moveTo(x, y, z, 1.0);
             break;

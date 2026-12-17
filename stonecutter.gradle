@@ -23,7 +23,7 @@ stonecutter.parameters {
         // The string executor rejects two rules with the same target even in
         // disjoint bands.
         // 1.21.11 drift. This window contains exactly one node, so it doubles as
-        // the "yarn 1.21.11" band: names verified against the 1.21.11 yarn tiny.
+        if (!current.project.contains('neoforge')) {
         string(current.parsed > '1.21.1' && current.parsed < '26.1') {
             replace '.setId(', '.registryKey('
             replace 'simpleCodec(', 'createCodec('
@@ -35,6 +35,7 @@ stonecutter.parameters {
             replace 'net.minecraft.client.renderer.chunk.ChunkSectionLayer;', 'net.minecraft.client.render.BlockRenderLayer;'
             replace 'ChunkSectionLayer.', 'BlockRenderLayer.'
         }
+        }
         // 26.x is Mojang-native; src is yarn 1.21.1. Class rules are
         // verified against the 26.2/26.3 loom-cache jars; member rules
         // come from inverting the hand-tuned forward band; bare rules are
@@ -43,6 +44,12 @@ stonecutter.parameters {
         // 26.x. Forward for 26.x (both loaders) and every NeoForge node;
         // backward (Mojang -> Yarn) for Fabric <26.1.
         string(current.parsed >= '26.1' || current.project.contains('neoforge')) {
+            replace 'mob.getEntityWorld().getFluidState(', 'mob.level().getFluidState('
+            replace 'mob.getEntityWorld().getBottomY(', 'mob.level().getMinY('
+            replace 'mob.getEntityWorld().isAir(', 'mob.level().isEmptyBlock('
+            replace 'net.minecraft.client.render.entity.state', 'net.minecraft.client.renderer.entity.state'
+            replace 'net.minecraft.client.render.entity.state', 'net.minecraft.client.renderer.entity.state'
+            replace 'DolphinEntityRenderState', 'DolphinRenderState'
             replace 'origin.add(random.nextInt(13) - 6, 0, random.nextInt(13) - 6)', 'origin.offset(random.nextInt(13) - 6, 0, random.nextInt(13) - 6)'
             replace 'net.minecraft.client.render.entity.DolphinEntityRenderer', 'net.minecraft.client.renderer.entity.DolphinRenderer'
             replace 'net.minecraft.client.render.entity.EntityRendererFactory', 'net.minecraft.client.renderer.entity.EntityRendererProvider'
@@ -143,7 +150,7 @@ stonecutter.parameters {
             replace 'LookAtEntityGoal', 'LookAtPlayerGoal'
             replace 'MapColor.OAK_TAN', 'MapColor.WOOD'
             replace 'addStatusEffect(', 'addEffect('
-            replace 'getScaleFactor()', 'getScale()'
+            replace 'getScaleFactor()', 'getAgeScale()'
             replace 'PathAwareEntity', 'PathfinderMob'
             replace 'RegistryKey.of(', 'ResourceKey.create('
             replace 'getStackInHand(', 'getItemInHand('
@@ -301,12 +308,10 @@ stonecutter.parameters {
             replace 'stack.isOf(', 'stack.is('
         }
         // 26.x-only renames (Mojang names differ before 26.1; the <26.1 targets
-        // live in build.neoforge.gradle's band). Forward for 26.x, backward below.
+        if (current.parsed >= '26.1' || !current.project.contains('neoforge')) {
         string(current.parsed >= '26.1') {
             replace 'GuiGraphics', 'GuiGraphicsExtractor'
             replace 'software.bernie.geckolib', 'com.geckolib'
-            replace 'import net.minecraft.client.render.entity.state.DolphinEntityRenderState;', 'import net.minecraft.client.renderer.entity.state.DolphinRenderState;'
-            replace 'net.minecraft.client.render.entity.state.EntityRenderState', 'net.minecraft.client.renderer.entity.state.EntityRenderState'
             replace 'net.minecraft.client.gui.widget.CyclingButtonWidget', 'net.minecraft.client.gui.components.CycleButton'
             replace 'net.minecraft.client.gui.widget.ButtonWidget', 'net.minecraft.client.gui.components.Button'
             replace 'net.minecraft.client.gui.widget.SliderWidget', 'net.minecraft.client.gui.components.AbstractSliderButton'
@@ -328,21 +333,17 @@ stonecutter.parameters {
             replace 'graphics.drawCenteredTextWithShadow(', 'graphics.centeredText('
             replace 'net.minecraft.client.gui.DrawContext', 'net.minecraft.client.gui.GuiGraphicsExtractor'
             replace 'Registry.register(Registries.BLOCK,', 'Registry.register(BuiltInRegistries.BLOCK,'
-            replace 'mob.getEntityWorld().getFluidState(', 'mob.level().getFluidState('
             replace 'Registry.register(Registries.ITEM,', 'Registry.register(BuiltInRegistries.ITEM,'
             replace 'net.minecraft.entity.SpawnLocation', 'net.minecraft.world.entity.SpawnPlacementType'
             replace 'net.minecraft.registry.Registries;', 'net.minecraft.core.registries.BuiltInRegistries;'
             replace 'CyclingButtonWidget.onOffBuilder(', 'CycleButton.onOffBuilder('
             replace 'net.minecraft.registry.Registries', 'net.minecraft.core.registries.BuiltInRegistries'
-            replace 'mob.getEntityWorld().getBottomY(', 'mob.level().getMinY('
             replace '.dimensions(x, y, w, h).build()', '.bounds(x, y, w, h).build()'
             replace 'SpawnPlacements.Type.ON_GROUND', 'SpawnPlacementTypes.ON_GROUND'
             replace 'SpawnPlacements.Type.IN_WATER', 'SpawnPlacementTypes.IN_WATER'
             replace 'net.minecraft.util.Identifier', 'net.minecraft.resources.Identifier'
             replace 'net.minecraft.item.ItemGroup', 'net.minecraft.world.item.CreativeModeTab'
-            replace 'mob.getEntityWorld().isAir(', 'mob.level().isEmptyBlock('
             replace '? extends DolphinEntity>', '? extends Dolphin>'
-            replace 'DolphinEntityRenderState', 'DolphinRenderState'
             replace 'SpawnPlacements.Type loc', 'SpawnPlacementType loc'
             replace '.build(x, y, w, h, Text', '.create(x, y, w, h, Component'
             replace 'GenerationStep.Feature.', 'GenerationStep.Decoration.'
@@ -388,7 +389,6 @@ stonecutter.parameters {
             replace 'RegistryKey.', 'ResourceKey.'
             replace 'RenderLayer.', 'RenderType.'
             replace 'RenderLayer;', 'RenderType;'
-            replace 'getBottomY()', 'getMinY()'
             replace 'this.close()', 'this.onClose()'
             replace 'isSitting()', 'isOrderedToSit()'
             replace 'output.add(', 'output.accept('
@@ -404,6 +404,7 @@ stonecutter.parameters {
             replace 'World;', 'Level;'
             replace 'Text.', 'Component.'
             replace 'Text;', 'Component;'
+        }
         }
     }
 }

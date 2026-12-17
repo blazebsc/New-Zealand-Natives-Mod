@@ -1,0 +1,167 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#minecraft:is_forest",
+  "spawners": [
+    {
+      "type": "newzealandnatives:huhu",
+      "count": {
+        "type": "minecraft:constant",
+        "value": 1
+      },
+      "weight": 8
+    },
+    {
+      "type": "newzealandnatives:harvestman",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      },
+      "weight": 10
+    },
+    {
+      "type": "newzealandnatives:kakapo",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:kereru",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:puriri",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:ruru",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:takahe",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:tui",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:weka",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:pohutukawa",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:ponga",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:harakeke",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:kea",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:basket_fungus",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:gecko",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:skink",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:tuatara",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    },
+    {
+      "type": "newzealandnatives:bat",
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 3
+      },
+      "weight": 20
+    }
+  ]
+}

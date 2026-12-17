@@ -94,7 +94,7 @@ public class NativesEntity extends AnimalEntity implements GeoEntity {
         return super.createNavigation(world);
     }
 
-//? if >1.21.1 && <26.3 {
+//? if fabric && >1.21.1 && <26.3 {
     /*// Late-Mojang hook replacing the Yarn-era canMoveVoluntarily override; final again in 26.3.
     @Override
     public boolean canSimulateMovement() {

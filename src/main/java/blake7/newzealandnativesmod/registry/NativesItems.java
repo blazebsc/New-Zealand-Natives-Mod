@@ -119,8 +119,17 @@ public final class NativesItems {
         return registered;
     }
 //?}
-//? if neoforge {
+//? if neoforge && <=1.21.1 {
     /*private static Item register(String id, Item item) {
+        REGISTERED.add(item);
+        return item;
+    }
+*///?}
+//? if neoforge && >1.21.1 {
+    /*private static Item register(String id, Function<Item.Settings, Item> factory) {
+        Identifier identifier = NativesId.of(id);
+        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, identifier);
+        Item item = factory.apply(new Item.Settings().setId(key));
         REGISTERED.add(item);
         return item;
     }
