@@ -13,6 +13,10 @@ pluginManagement {
             url = 'https://maven.kikugie.dev/snapshots'
         }
         maven {
+            name = 'Quilt'
+            url = 'https://maven.quiltmc.org/repository/release'
+        }
+        maven {
             name = 'NeoForged'
             url = 'https://maven.neoforged.net/releases/'
         }
@@ -35,5 +39,20 @@ stonecutter {
                   '1.21.7', '1.21.8', '1.21.10', '1.21.11',
                   '26.1', '26.1.1', '26.1.2', '26.2', '26.3'
         versions(['1.21.1-neoforge': '1.21.1']).buildscript 'build.neoforge.gradle'
+        versions(['1.21.1-quilt': '1.21.1']).buildscript 'build.quilt.gradle'
+        versions(['26.2-quilt': '26.2']).buildscript 'build.quilt.gradle'
+        versions(['1.21-quilt': '1.21']).buildscript 'build.quilt.gradle'
+        versions(['1.21.3-quilt': '1.21.3']).buildscript 'build.quilt.gradle'
+        versions(['1.21.4-quilt': '1.21.4']).buildscript 'build.quilt.gradle'
+        versions(['1.21.5-quilt': '1.21.5']).buildscript 'build.quilt.gradle'
+        versions(['1.21.6-quilt': '1.21.6']).buildscript 'build.quilt.gradle'
+        versions(['1.21.7-quilt': '1.21.7']).buildscript 'build.quilt.gradle'
+        versions(['1.21.8-quilt': '1.21.8']).buildscript 'build.quilt.gradle'
+        versions(['1.21.10-quilt': '1.21.10']).buildscript 'build.quilt.gradle'
+        versions(['1.21.11-quilt': '1.21.11']).buildscript 'build.quilt.gradle'
+        versions(['26.1-quilt': '26.1']).buildscript 'build.quilt.gradle'
+        versions(['26.1.1-quilt': '26.1.1']).buildscript 'build.quilt.gradle'
+        versions(['26.1.2-quilt': '26.1.2']).buildscript 'build.quilt.gradle'
+        versions(['26.3-quilt': '26.3']).buildscript 'build.quilt.gradle'
     }
 }

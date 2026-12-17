@@ -1,18 +1,19 @@
 # MODLOG — New Zealand Natives Mod
 
-Fabric + NeoForge mod, 16-node Stonecutter matrix: 15 Fabric nodes (1.21,
-1.21.1, 1.21.3–1.21.8, 1.21.10, 1.21.11, 26.1–26.3) plus
-`1.21.1-neoforge`. (`1.20.x` support dropped entirely.) `1.21.2` and
+Fabric + Quilt + NeoForge mod, 31-node Stonecutter matrix: 15 Fabric +
+15 Quilt nodes (1.21, 1.21.1, 1.21.3–1.21.8, 1.21.10, 1.21.11, 26.1–26.3)
+plus `1.21.1-neoforge`. (`1.20.x` support dropped entirely.) `1.21.2` and
 `1.21.9` are skipped — GeckoLib publishes no fabric build for them.
 Route: loader API (Fabric + Fabric API / NeoForge, GeckoLib entities).
-No game code in the repo.
+Quilt uses stock Fabric API (QSL/QFAPI retired in 26.1). No game code in
+the repo.
 
 ## Current state
 
-`./gradlew build` produces all 16 jars. Fabric nodes: 1.21, 1.21.1, 1.21.3,
+`./gradlew build` produces all 31 jars. Fabric nodes: 1.21, 1.21.1, 1.21.3,
 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1,
-26.1.2, 26.2, 26.3; NeoForge: 1.21.1 (NeoForge 21.1.268, GeckoLib
-neoforge-1.21.1 4.9.2).
+26.1.2, 26.2, 26.3; Quilt: the same 15 versions; NeoForge: 1.21.1
+(NeoForge 21.1.268, GeckoLib neoforge-1.21.1 4.9.2).
 
 src/ holds the active version's fully-morphed state (yarn-1.21.1). Bands:
 yarn drift window `>1.21.1 && <26.1`; shared Yarn→Mojang band
@@ -92,9 +93,24 @@ checked against the per-node yarn tiny and by compiling the node:
   errors; headless client (Xvfb) reaches the title screen, renderer
   registration clean. `./gradlew build` = 16 jars.
 
+## Quilt matrix (verified)
+
+- 15 `<mc>-quilt` nodes share the Fabric build (`build.quilt.gradle`), stock
+  Fabric API and Fabric GeckoLib. No QFAPI/QSL (retired in 26.1).
+- `quilt-loader` + `quilt-loader-dependencies`; fabric-loader excluded
+  (Knot signature clash). `configureLaunch` aliases fabric.* launch keys to
+  loader.*; empty client mixin config ships from main resources.
+- Quilt Loader 0.31.0-beta.6 required for 26.x (0.30.2 loads mods but never
+  runs their initializers there).
+- Verified: all 15 Quilt jars build; Quilt servers boot on 1.21.1, 1.21.11,
+  26.2 (55 entities/56 items); 26.2 client reaches rendering; 1.21.1 client
+  verified in a clean Quilt-Loom harness (59 mods, init log, sound up).
+  1.21.x in-repo runClient has split-FAPI common/client discovery issues —
+  use a production mods folder or standalone harness for that check.
+
 ## Verified
 
-`./gradlew build` = 16 jars, main + client sources compiled on every node.
+`./gradlew build` = 31 jars, main + client sources compiled on every node.
 Node-specific APIs (spawn eggs, registry calls, entity builders, renderers,
 client screens) verified per-node against the yarn/mojmap tiny + jar.
 

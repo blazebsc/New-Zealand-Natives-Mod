@@ -1,0 +1,211 @@
+plugins {
+    id 'maven-publish'
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+    // Fabric Loom builds the mod; Quilt Loader is only a runtime dependency.
+    id 'dev.kikugie.loom-back-compat'
+}
+
+version = "${project.mod_version}+${sc.current.version}-quilt"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "newzealandnatives" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+// GeckoLib 5.1-5.4.5 never declares its GeoRenderState interface injection in
+// fabric.mod.json, but GeoEntityRenderer<T, EntityRenderState> only compiles when
+// EntityRenderState implements it. Hand Loom an augmented mod json for the nodes
+// that need it (compile-time only; the shipped jar keeps the plain file).
+if (sc.current.parsed >= '1.21.5' && sc.current.parsed < '26.1') {
+    def plainModJson = sourceSets.main.resources.srcDirs.collect { new File(it, 'fabric.mod.json') }.find { it.exists() } ?: rootProject.file('src/main/resources/fabric.mod.json')
+    def augmentedModJson = layout.buildDirectory.file('generated-mod-json/fabric.mod.json').get().asFile
+    augmentedModJson.parentFile.mkdirs()
+    def json = new groovy.json.JsonSlurper().parse(plainModJson)
+    def custom = (json.custom instanceof Map ? json.custom : [:])
+    // Intermediary class id + slashed interface, same shape Fabric API uses.
+    custom.put('loom:injected_interfaces', [
+            'net/minecraft/class_10017': [
+                    'software/bernie/geckolib/renderer/base/GeoRenderState'
+            ]
+    ])
+    json.custom = custom
+    augmentedModJson.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    loom.fabricModJsonPath.set(augmentedModJson)
+}
+
+stonecutter {
+    constants.put('fabric', true)
+    constants.put('neoforge', false)
+}
+
+fabricApi {
+    configureDataGeneration {
+        client = true
+    }
+}
+
+repositories {
+    // Add repositories to retrieve artifacts from in here.
+    maven {
+        name = 'Quilt'
+        url = 'https://maven.quiltmc.org/repository/release'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+    maven {
+        name = 'Nucleoid'
+        url = 'https://maven.nucleoid.xyz'
+    }
+    mavenCentral()
+    // You should only use this when depending on other mods because
+    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
+    // for more information about repositories.
+}
+
+// Quilt Loom still contributes Fabric Loader; both provide Knot classes and
+// their signatures conflict. Quilt Loader replaces it.
+configurations.all {
+    exclude group: 'net.fabricmc', module: 'fabric-loader'
+}
+
+dependencies {
+    // To change the versions see the gradle.properties file
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // Yarn on fabric nodes (<26.1); nothing for 26.x (mojang-native).
+    if (sc.current.parsed < '26.1') {
+        mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    }
+    modImplementation "org.quiltmc:quilt-loader:${project.quilt_loader_version}"
+    // quilt-loader itself has no library deps; this companion artifact supplies
+    // ASM, Mixin, Quilt Config and MixinExtras for the launch classpath.
+    modImplementation "org.quiltmc:quilt-loader-dependencies:${project.quilt_loader_version}"
+
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    if (project.hasProperty('geckolib_artifact')) {
+        modImplementation "software.bernie.geckolib:${project.geckolib_artifact}:${project.geckolib_version}"
+    } else {
+        modImplementation "maven.modrinth:geckolib:${project.geckolib_version}"
+    }
+    if (project.hasProperty('modmenu_version')) {
+        modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+    } else {
+        modImplementation "maven.modrinth:modmenu:${project.modmenu_modrinth}"
+    }
+}
+
+// Quilt Loader reads loader.*, while Loom emits fabric.* in launch.cfg.
+// Alias the keys mod discovery needs after the file is generated.
+tasks.named('configureLaunch') {
+    doLast {
+        def cfg = rootProject.file(".gradle/loom-cache/projects/${project.name}/launch.cfg")
+        def aliases = [
+                'loader.development': 'fabric.development',
+                'loader.gameJarPath': 'fabric.gameJarPath',
+                'loader.gameJarPath.client': 'fabric.gameJarPath.client',
+                'loader.remapClasspathFile': 'fabric.remapClasspathFile'
+        ]
+        def out = []
+        cfg.readLines().each { line ->
+            out.add(line)
+            def trimmed = line.trim()
+            aliases.each { quiltKey, fabricKey ->
+                if (trimmed.startsWith(fabricKey + '=')) {
+                    def value = trimmed.substring(fabricKey.length())
+                    out.add('\t' + quiltKey + value)
+                }
+            }
+        }
+        cfg.text = out.join('\n') + '\n'
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    filteringCharset "UTF-8"
+
+    // Quilt reads the mod from main resources; keep the (empty) client mixin
+    // config reachable there too. Production jars already carry it.
+    from rootProject.file('src/client/resources')
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version,
+                "minecraft_version": project.minecraft_version,
+                "loader_version": project.loader_version
+    }
+}
+
+// The client mixin config is included from main resources above; don't ship it twice.
+processClientResources {
+    exclude 'newzealandnatives.client.mixins.json'
+}
+
+def targetJavaVersion = sc.current.parsed >= '26.1' ? 25 : 21
+tasks.withType(JavaCompile).configureEach {
+    // ensure that the encoding is set to UTF-8, no matter what the system default is
+    // this fixes some edge cases with special characters not displaying correctly
+    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
+    // If Javadoc is generated, this must be specified in that task too.
+    it.options.encoding = "UTF-8"
+    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+        it.options.release.set(targetJavaVersion)
+    }
+}
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+    // if it is present.
+    // If you remove this line, sources will not be generated.
+    withSourcesJar()
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+// configure the maven publication
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+
+    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+    repositories {
+        // Add repositories to publish to here.
+        // Notice: This block does NOT have the same function as the block in the top level.
+        // The repositories here will be used for publishing your artifact, not for
+        // retrieving dependencies.
+    }
+}
