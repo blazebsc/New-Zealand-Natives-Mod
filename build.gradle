@@ -28,7 +28,7 @@ loom {
 // EntityRenderState implements it. Hand Loom an augmented mod json for the nodes
 // that need it (compile-time only; the shipped jar keeps the plain file).
 if (sc.current.parsed >= '1.21.5' && sc.current.parsed < '26.1') {
-    def plainModJson = sourceSets.main.resources.srcDirs.collect { new File(it, 'fabric.mod.json') }.find { it.exists() }
+    def plainModJson = sourceSets.main.resources.srcDirs.collect { new File(it, 'fabric.mod.json') }.find { it.exists() } ?: rootProject.file('src/main/resources/fabric.mod.json')
     def augmentedModJson = layout.buildDirectory.file('generated-mod-json/fabric.mod.json').get().asFile
     augmentedModJson.parentFile.mkdirs()
     def json = new groovy.json.JsonSlurper().parse(plainModJson)
