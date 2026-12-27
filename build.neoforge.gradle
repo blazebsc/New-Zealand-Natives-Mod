@@ -44,6 +44,17 @@ if (sc.current.parsed >= '1.21.5' && sc.current.parsed < '26.1') {
     neoForge.interfaceInjectionData.from(interfaceJson)
 }
 
+// Loom/MDG register Maven Central before the project repositories; a 429 from
+// Central aborts resolution before GeckoLib/ModMenu mavens are consulted.
+repositories.withType(MavenArtifactRepository).configureEach { repo ->
+    if (repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+        repo.content {
+            excludeGroup 'software.bernie.geckolib'
+            excludeGroup 'com.terraformersmc'
+        }
+    }
+}
+
 repositories {
     maven {
         name = 'NeoForged'

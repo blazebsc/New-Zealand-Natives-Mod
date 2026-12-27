@@ -80,6 +80,21 @@ repositories {
     // for more information about repositories.
 }
 
+
+// Loom/MDG register Maven Central before the project repositories; a 429 from
+// Central aborts resolution before GeckoLib/ModMenu mavens are consulted.
+// Loom/MDG register Maven Central before the project repositories; a 429 from
+// Central aborts resolution before GeckoLib/ModMenu mavens are consulted.
+repositories.withType(MavenArtifactRepository).configureEach { repo ->
+    if (repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+        repo.content {
+            excludeGroup 'software.bernie.geckolib'
+            excludeGroup 'com.terraformersmc'
+        }
+    }
+}
+
+
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
