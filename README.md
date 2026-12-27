@@ -57,4 +57,18 @@ Minecraft Mod that adds various NZ native animals to the game.
 - Wētā
 - Whio (Blue Duck)
 
-Downloads for 1.21.1, 1.21.11 and 26.2 available on the [Releases](https://github.com/blazebsc/New-Zealand-Natives-Addon/releases) page.
+## Downloads
+
+Builds for Fabric, NeoForge and Quilt (1.21–1.21.11 and 26.1–26.3) are available on the
+[Releases](https://github.com/blazebsc/New-Zealand-Natives-Mod/releases) page.
+
+## Credits and licensing
+
+This is an unofficial Java Edition port of
+[eccentricdevotion's New Zealand Natives Addon](https://github.com/eccentricdevotion/New-Zealand-Natives-Addon)
+by eccentricdevotion and contributors (see `NOTICE` for attribution details).
+
+- **Original Java code and Gradle build scripts:** MIT — see `LICENSE`.
+- **Adapted assets and data** (models, textures, animations, sounds, entity/block/item data,
+  language files, and `bedrock_code/`): **CC BY-NC-SA 4.0** — see `LICENSE-ASSETS`.
+  NonCommercial and ShareAlike terms apply to those assets and data.

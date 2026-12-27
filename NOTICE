@@ -1,0 +1,35 @@
+New Zealand Natives Mod — licensing and attribution
+
+CODE (MIT)
+The original Java source code (src/**/java, and node-local Java sources under
+versions/*/src/) and Gradle build scripts (build.gradle, build.neoforge.gradle,
+build.quilt.gradle, settings.gradle, stonecutter.gradle, convert_bedrock.py)
+are copyright (c) 2026 BlazeBSC and are licensed under the MIT License (see
+LICENSE).
+
+ASSETS AND DATA (CC BY-NC-SA 4.0)
+Models, textures, animations, sounds, language files, entity/block/item
+definitions, loot tables, worldgen data and other assets or data adapted from
+the upstream Bedrock addon — as well as the upstream reference copy in
+bedrock_code/ — are derived from:
+
+    New Zealand Natives Addon
+    https://github.com/eccentricdevotion/New-Zealand-Natives-Addon
+
+Upstream creators and contributors: eccentricdevotion and the New Zealand
+Natives Addon contributors (including those credited in the upstream README,
+such as Rob C and Rob L).
+
+Those assets and data are licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+Full license text: LICENSE-ASSETS (also available at
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).
+
+Modifications to the upstream material: it was ported and adapted for
+Minecraft Java Edition (Fabric, NeoForge and Quilt) and reorganised into
+Java/JSON model, entity and data formats. Those adapted assets and data are
+shared under CC BY-NC-SA 4.0 only. NonCommercial and ShareAlike terms apply
+to those assets and data — not to the separately licensed original code above.
+
+This is a non-endorsed, unofficial community port and is not affiliated with
+Mojang, Microsoft, or the upstream addon's authors.

@@ -4,9 +4,11 @@
   "version": "${version}",
   "name": "New Zealand Natives Mod",
   "description": "Minecraft Mod that adds various NZ native animals, trees and plants to the game.",
-  "authors": ["BlazeBSC"],
+  "authors": [
+    "BlazeBSC"
+  ],
   "contact": {},
-  "license": "MIT",
+  "license": "MIT AND CC-BY-NC-SA-4.0",
   "icon": "assets/newzealandnatives/icon.png",
   "environment": "*",
   "entrypoints": {

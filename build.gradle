@@ -103,6 +103,10 @@ dependencies {
 }
 
 processResources {
+    from rootProject.file('LICENSE')
+    from rootProject.file('LICENSE-ASSETS')
+    from rootProject.file('NOTICE')
+
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
@@ -136,12 +140,6 @@ java {
     // if it is present.
     // If you remove this line, sources will not be generated.
     withSourcesJar()
-}
-
-jar {
-    from("LICENSE") {
-        rename { "${it}_${project.archives_base_name}" }
-    }
 }
 
 // configure the maven publication

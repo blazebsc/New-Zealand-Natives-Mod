@@ -76,6 +76,10 @@ if (sc.current.parsed >= '26.1') {
 }
 
 processResources {
+    from rootProject.file('LICENSE')
+    from rootProject.file('LICENSE-ASSETS')
+    from rootProject.file('NOTICE')
+
     inputs.property "version", project.version
     filteringCharset "UTF-8"
 
@@ -131,12 +135,6 @@ java {
         toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
     }
     withSourcesJar()
-}
-
-jar {
-    from("LICENSE") {
-        rename { "${it}_${project.archives_base_name}" }
-    }
 }
 
 // MDG decompiles Minecraft per node; serialize artifact creation across nodes.
