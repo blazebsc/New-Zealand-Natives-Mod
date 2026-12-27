@@ -123,6 +123,25 @@ checked against the per-node yarn tiny and by compiling the node:
 - Server-verified: 1.21.1, 1.21.5, 1.21.11, 26.1.1, 26.2, 26.3 (55
   entities/56 items, `Done`). Full 45-jar build green.
 
+## NeoForge config + CI fixes (v0.0.3)
+
+- `NativesConfigScreen` now compiles on NeoForge (band rules for
+  GuiGraphics/screens/components/CycleButton/AbstractSliderButton/font/
+  drawCenteredString/onClose) and registers through `IConfigScreenFactory`
+  from a client-only hook class, guarded by dist (`FMLEnvironment.dist` up to
+  1.21.8, `getDist()` from 1.21.10). Guarding inside `NeoForgeMod` itself was
+  not enough — JVM verification still loaded `Screen` on dedicated servers.
+- Spawn toggles: static JSONs still add spawn entries; `FinalizeSpawnEvent`
+  cancels NATURAL/CHUNK_GENERATION spawns of disabled categories and applies
+  `spawnRate < 1` as a probability gate (no boost for >1).
+  `kowhaiTrees` uses a custom `newzealandnatives:config_features` biome
+  modifier (same fields as `neoforge:add_features`); `fallenLogs` is checked
+  in `FallenLogFeature`. Note `spawnHostileEntitys` is rewritten to
+  `spawnMonsters` on NeoForge/26.x by the HostileEntity→Monster band rule.
+- CI: `build.yml`/`publish.yml` collect non-sources jars into `dist/` before
+  upload/release; `build.gradle` injected-interface lookup falls back to root
+  `fabric.mod.json` (fixed `:1.21.10` CI failure). Version 0.0.3.
+
 ## Verified
 
 `./gradlew build` = 45 jars, main + client sources compiled on every node.

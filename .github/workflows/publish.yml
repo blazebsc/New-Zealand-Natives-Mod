@@ -24,10 +24,15 @@ jobs:
       - name: Build
         run: ./gradlew build --no-daemon
 
+      - name: Collect release jars
+        run: |
+          mkdir -p dist
+          find versions -path '*/build/libs/*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+
       - name: Publish combined release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "versions/*/build/libs/*.jar"
+          artifacts: "dist/*.jar"
           tag: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref_name, '0.') }}

@@ -46,6 +46,20 @@ import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import blake7.newzealandnativesmod.entity.NativesAnimRegistry;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.neoforged.neoforge.common.world.BiomeModifier;
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 // NeoForge entrypoint. Shared registry classes build raw instances here;
 // DeferredRegisters below attach them to the vanilla registries.
@@ -76,6 +90,10 @@ public class NeoForgeMod {
 
     public NeoForgeMod(IEventBus modBus) {
         NativesConfig.load();
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+            NeoForgeClientConfig.register();
+        }
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(this::onFinalizeSpawn);
 
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(MOD_ID);
         blocks.register("rotten_log", () -> { buildShared(); return NativesBlocks.ROTTEN_LOG; });
@@ -130,6 +148,11 @@ public class NeoForgeMod {
         });
         tabs.register(modBus);
 
+        DeferredRegister<MapCodec<? extends BiomeModifier>> biomeModifierSerializers = DeferredRegister.create(
+                NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, MOD_ID);
+        biomeModifierSerializers.register("config_features", () -> ConfigFeaturesBiomeModifier.CODEC);
+        biomeModifierSerializers.register(modBus);
+
         DeferredRegister<Feature<?>> features = DeferredRegister.create(Registries.FEATURE, MOD_ID);
         features.register("fallen_log", () -> new FallenLogFeature(NoneFeatureConfiguration.CODEC));
         features.register(modBus);
@@ -143,6 +166,61 @@ public class NeoForgeMod {
     private static BlockItem blockItem(String id, Block block) {
         return new BlockItem(block, new Item.Properties().setId(
                 ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, id))));
+    }
+
+    private static final java.util.Set<String> WATER_SPECIES = java.util.Set.of(
+            "eel", "hectors_dolphin", "humpback_whale", "kina",
+            "kokopu", "koura", "papaka", "tamure");
+    private static final java.util.Set<String> MONSTER_SPECIES = java.util.Set.of("katipo");
+    private static final java.util.Set<String> PLANT_SPECIES = java.util.Set.of(
+            "basket_fungus", "harakeke", "pohutukawa", "ponga");
+
+    // Static biome-modifier JSONs add the spawn entries; the config toggles
+    // are enforced here at spawn time (NeoForge has no Fabric BiomeModifications).
+    private void onFinalizeSpawn(FinalizeSpawnEvent event) {
+        Mob mob = event.getEntity();
+        if (!NativesEntities.all().contains(mob.getType())) return;
+        String why = String.valueOf(event.getSpawnType());
+        if (!"NATURAL".equals(why) && !"CHUNK_GENERATION".equals(why)) return;
+        NativesConfig cfg = NativesConfig.INSTANCE;
+        String id = NativesAnimRegistry.getId(mob.getType());
+        boolean allowed;
+        if (WATER_SPECIES.contains(id)) allowed = cfg.spawnWater;
+        else if (MONSTER_SPECIES.contains(id)) allowed = cfg.spawnMonsters;
+        else if (PLANT_SPECIES.contains(id)) allowed = cfg.spawnPlants;
+        else allowed = cfg.spawnLand;
+        if (!allowed) {
+            event.setSpawnCancelled(true);
+        } else if (cfg.spawnRate < 1.0 && mob.getRandom().nextDouble() > cfg.spawnRate) {
+            event.setSpawnCancelled(true);
+        }
+    }
+
+    // Config-gated equivalent of neoforge:add_features for kowhai trees.
+    public record ConfigFeaturesBiomeModifier(
+            HolderSet<Biome> biomes, HolderSet<PlacedFeature> features, GenerationStep.Decoration step)
+            implements BiomeModifier {
+        public static final MapCodec<ConfigFeaturesBiomeModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
+                inst.group(
+                        Biome.LIST_CODEC.fieldOf("biomes").forGetter(ConfigFeaturesBiomeModifier::biomes),
+                        PlacedFeature.LIST_CODEC.fieldOf("features").forGetter(ConfigFeaturesBiomeModifier::features),
+                        GenerationStep.Decoration.CODEC.fieldOf("step").forGetter(ConfigFeaturesBiomeModifier::step)
+                ).apply(inst, ConfigFeaturesBiomeModifier::new));
+
+    @Override
+    public void modify(Holder<Biome> biome, Phase phase,
+            ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+        if (phase == Phase.ADD && NativesConfig.INSTANCE.kowhaiTrees && biomes.contains(biome)) {
+            for (Holder<PlacedFeature> feature : features) {
+                builder.getGenerationSettings().addFeature(step, feature);
+            }
+        }
+    }
+
+    @Override
+    public MapCodec<? extends BiomeModifier> codec() {
+        return CODEC;
+    }
     }
 
     private void addAttributes(EntityAttributeCreationEvent event) {

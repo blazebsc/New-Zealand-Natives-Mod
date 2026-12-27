@@ -98,7 +98,6 @@ sourceSets {
         java {
             srcDir("build/generated/stonecutter/client/java")
             exclude 'blake7/client/NativesModMenu.java'
-            exclude 'blake7/client/NativesConfigScreen.java'
             exclude 'blake7/client/newzealandnativesmodDataGenerator.java'
             exclude 'blake7/client/newzealandnativesmodClient.java'
             exclude 'blake7/newzealandnativesmod/NewZealandNativesMod.java'
@@ -205,6 +204,28 @@ if (sc.current.parsed < '26.1') {
         replace 'StructureWorldAccess ', 'ServerLevelAccessor '
         replace 'StructureWorldAccess;', 'ServerLevelAccessor;'
         replace '.isIn(', '.is('
+        // 1.21.x Mojang screen/UI names (Yarn 1.21.1 -> Mojang)
+        replace 'net.minecraft.client.gui.DrawContext', 'net.minecraft.client.gui.GuiGraphics'
+        replace 'DrawContext', 'GuiGraphics'
+        replace 'net.minecraft.client.gui.screen.Screen', 'net.minecraft.client.gui.screens.Screen'
+        replace 'net.minecraft.client.gui.widget.CyclingButtonWidget', 'net.minecraft.client.gui.components.CycleButton'
+        replace 'net.minecraft.client.gui.widget.ButtonWidget', 'net.minecraft.client.gui.components.Button'
+        replace 'net.minecraft.client.gui.widget.SliderWidget', 'net.minecraft.client.gui.components.AbstractSliderButton'
+        replace 'CyclingButtonWidget.onOffBuilder(', 'CycleButton.onOffBuilder('
+        replace 'CyclingButtonWidget.', 'CycleButton.'
+        replace 'ButtonWidget.builder(', 'Button.builder('
+        replace '.build(x, y, w, h, Text', '.create(x, y, w, h, Component'
+        replace '.dimensions(x, y, w, h)', '.bounds(x, y, w, h)'
+        replace 'ButtonWidget.', 'Button.'
+        replace 'new SliderWidget(', 'new AbstractSliderButton('
+        replace 'SliderWidget(', 'AbstractSliderButton('
+        replace 'Text.literal(', 'Component.literal('
+        replace 'addDrawableChild(', 'addRenderableWidget('
+        replace 'this.textRenderer', 'this.font'
+        replace 'drawCenteredTextWithShadow(', 'drawCenteredString('
+        replace 'this.client', 'this.minecraft'
+        replace 'public void close()', 'public void onClose()'
+        replace 'this.close()', 'this.onClose()'
     }
     }
 }

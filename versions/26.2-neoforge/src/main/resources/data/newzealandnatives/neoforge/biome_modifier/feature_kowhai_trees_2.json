@@ -1,5 +1,5 @@
 {
-  "type": "neoforge:add_features",
+  "type": "newzealandnatives:config_features",
   "biomes": [
     "minecraft:plains",
     "minecraft:sunflower_plains",

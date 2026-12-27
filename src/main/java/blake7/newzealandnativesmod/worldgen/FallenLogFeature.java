@@ -2,6 +2,7 @@ package blake7.newzealandnativesmod.worldgen;
 
 import blake7.newzealandnativesmod.NativesId;
 import blake7.newzealandnativesmod.registry.NativesBlocks;
+import blake7.newzealandnativesmod.registry.NativesConfig;
 //? if <26.3 {
 import com.mojang.serialization.Codec;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
@@ -70,6 +71,7 @@ public class FallenLogFeature extends Feature<DefaultFeatureConfig> {
     /*@Override
     public boolean place(StructureWorldAccess world, ChunkGenerator generator, Random random, BlockPos origin) {
 *///?}
+        if (!NativesConfig.INSTANCE.fallenLogs) return false;
         // ponytail: dense forest rarely fits a 3-4 log runway on the first try; poke around.
         for (int attempt = 0; attempt < 6; attempt++) {
             BlockPos candidate = origin.add(random.nextInt(13) - 6, 0, random.nextInt(13) - 6);
