@@ -52,13 +52,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
-import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 // NeoForge entrypoint. Shared registry classes build raw instances here;
@@ -93,7 +91,6 @@ public class NeoForgeMod {
         if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
             NeoForgeClientConfig.register();
         }
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(this::onFinalizeSpawn);
 
         DeferredRegister.Blocks blocks = DeferredRegister.createBlocks(MOD_ID);
         blocks.register("rotten_log", () -> { buildShared(); return NativesBlocks.ROTTEN_LOG; });
@@ -151,6 +148,7 @@ public class NeoForgeMod {
         DeferredRegister<MapCodec<? extends BiomeModifier>> biomeModifierSerializers = DeferredRegister.create(
                 NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, MOD_ID);
         biomeModifierSerializers.register("config_features", () -> ConfigFeaturesBiomeModifier.CODEC);
+        biomeModifierSerializers.register("config_spawns", () -> ConfigSpawnsBiomeModifier.CODEC);
         biomeModifierSerializers.register(modBus);
 
         DeferredRegister<Feature<?>> features = DeferredRegister.create(Registries.FEATURE, MOD_ID);
@@ -175,24 +173,44 @@ public class NeoForgeMod {
     private static final java.util.Set<String> PLANT_SPECIES = java.util.Set.of(
             "basket_fungus", "harakeke", "pohutukawa", "ponga");
 
-    // Static biome-modifier JSONs add the spawn entries; the config toggles
-    // are enforced here at spawn time (NeoForge has no Fabric BiomeModifications).
-    private void onFinalizeSpawn(FinalizeSpawnEvent event) {
-        Mob mob = event.getEntity();
-        if (!NativesEntities.all().contains(mob.getType())) return;
-        String why = String.valueOf(event.getSpawnType());
-        if (!"NATURAL".equals(why) && !"CHUNK_GENERATION".equals(why)) return;
+    private static boolean spawnAllowed(String id) {
         NativesConfig cfg = NativesConfig.INSTANCE;
-        String id = NativesAnimRegistry.getId(mob.getType());
-        boolean allowed;
-        if (WATER_SPECIES.contains(id)) allowed = cfg.spawnWater;
-        else if (MONSTER_SPECIES.contains(id)) allowed = cfg.spawnMonsters;
-        else if (PLANT_SPECIES.contains(id)) allowed = cfg.spawnPlants;
-        else allowed = cfg.spawnLand;
-        if (!allowed) {
-            event.setSpawnCancelled(true);
-        } else if (cfg.spawnRate < 1.0 && mob.getRandom().nextDouble() > cfg.spawnRate) {
-            event.setSpawnCancelled(true);
+        if (WATER_SPECIES.contains(id)) return cfg.spawnWater;
+        if (MONSTER_SPECIES.contains(id)) return cfg.spawnMonsters;
+        if (PLANT_SPECIES.contains(id)) return cfg.spawnPlants;
+        return cfg.spawnLand;
+    }
+
+    // Config-driven replacement for neoforge:add_spawns: applies the spawn
+    // category toggles and scales weights by spawnRate (including > 1).
+    public record ConfigSpawnsBiomeModifier(HolderSet<Biome> biomes,
+            net.minecraft.util.random.WeightedList<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> spawners)
+            implements BiomeModifier {
+        public static final MapCodec<ConfigSpawnsBiomeModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
+                inst.group(
+                        Biome.LIST_CODEC.fieldOf("biomes").forGetter(ConfigSpawnsBiomeModifier::biomes),
+                        net.minecraft.util.random.WeightedList
+                                .codec(net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData.CODEC)
+                                .fieldOf("spawners").forGetter(ConfigSpawnsBiomeModifier::spawners)
+                ).apply(inst, ConfigSpawnsBiomeModifier::new));
+
+        @Override
+        public void modify(Holder<Biome> biome, Phase phase,
+                ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+            if (phase != Phase.ADD || !biomes.contains(biome)) return;
+            var spawns = builder.getMobSpawnSettings();
+            for (var entry : spawners.unwrap()) {
+                var data = entry.value();
+                if (!spawnAllowed(NativesAnimRegistry.getId(data.type()))) continue;
+                int weight = Math.max(1, (int) Math.round(
+                        entry.weight() * NativesConfig.INSTANCE.spawnRate));
+                spawns.addSpawn(data.type().getCategory(), weight, data);
+            }
+        }
+
+        @Override
+        public MapCodec<? extends BiomeModifier> codec() {
+            return CODEC;
         }
     }
 

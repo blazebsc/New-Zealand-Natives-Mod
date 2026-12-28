@@ -33,9 +33,9 @@ public class NativesConfigScreen extends Screen {
                 .build(x, y, w, h, Text.literal("Spawn Water"),
                         (btn, val) -> cfg.spawnWater = val));
         y += gap;
-        this.addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.spawnHostileEntitys)
+        this.addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.spawnMonsters)
                 .build(x, y, w, h, Text.literal("Spawn HostileEntitys"),
-                        (btn, val) -> cfg.spawnHostileEntitys = val));
+                        (btn, val) -> cfg.spawnMonsters = val));
         y += gap;
         this.addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.spawnPlants)
                 .build(x, y, w, h, Text.literal("Spawn Plants"),

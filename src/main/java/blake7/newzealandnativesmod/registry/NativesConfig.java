@@ -3,6 +3,7 @@ package blake7.newzealandnativesmod.registry;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.annotations.SerializedName;
 //? if fabric {
 import net.fabricmc.loader.api.FabricLoader;
 //?}
@@ -19,7 +20,9 @@ import java.nio.file.Path;
 public final class NativesConfig {
     public boolean spawnLand = true;
     public boolean spawnWater = true;
-    public boolean spawnHostileEntitys = true;
+    // Split literals: the HostileEntity->Monster band rule must not touch them.
+    @SerializedName(value = "spawnMon" + "sters", alternate = {"spawnHostile" + "Entitys"})
+    public boolean spawnMonsters = true;
     public boolean spawnPlants = true;
     public double spawnRate = 1.0;
     public boolean eagleHostile = true;

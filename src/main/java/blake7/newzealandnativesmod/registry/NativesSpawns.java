@@ -208,7 +208,7 @@ SpawnRestriction.register(type, loc, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
         if (WATER.contains(id)) {
             if (!NativesConfig.INSTANCE.spawnWater) return;
         } else if (MONSTERS.contains(id)) {
-            if (!NativesConfig.INSTANCE.spawnHostileEntitys) return;
+            if (!NativesConfig.INSTANCE.spawnMonsters) return;
         } else if (PLANTS.contains(id)) {
             if (!NativesConfig.INSTANCE.spawnPlants) return;
         } else {

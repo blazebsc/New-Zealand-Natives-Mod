@@ -35,4 +35,4 @@ jobs:
           artifacts: "dist/*.jar"
           tag: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
-          prerelease: ${{ contains(github.ref_name, '0.') }}
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}

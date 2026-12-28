@@ -142,6 +142,21 @@ checked against the per-node yarn tiny and by compiling the node:
   upload/release; `build.gradle` injected-interface lookup falls back to root
   `fabric.mod.json` (fixed `:1.21.10` CI failure). Version 0.0.3.
 
+## v1.0.0 changes
+
+- Config field canonically `spawnMonsters` everywhere (Gson `@SerializedName`
+  with alternate `spawnHostileEntitys`; literals are concatenated
+  `"spawnMon" + "sters"` / `"spawnHostile" + "Entitys"` so the
+  HostileEntity→Monster band cannot rewrite one into the other and create a
+  duplicate Gson field).
+- NeoForge spawns now use the custom `newzealandnatives:config_spawns` biome
+  modifier (same JSON shape as `neoforge:add_spawns` per version; weight scaled
+  by `spawnRate`, category toggles applied at load), replacing the
+  FinalizeSpawnEvent workaround. `spawnRate > 1` now works on NeoForge.
+- Verified: NeoForge config screen opened on 1.21.1 client, toggled
+  Spawn Monsters off and saved `spawnMonsters: false`; 26.3 NeoForge client
+  boots cleanly. Full 45-jar build green.
+
 ## Verified
 
 `./gradlew build` = 45 jars, main + client sources compiled on every node.
